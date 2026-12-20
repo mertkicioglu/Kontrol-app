@@ -1,17 +1,63 @@
 {
-  "name": "Kontrol Uygulaması",
+  "id": "/Kontrol-app/",
+  "name": "Kilit Kontrol Uygulaması",
   "short_name": "Kontrol",
-  "start_url": "./?v=11",
+  "description": "Canlı geri sayım, görev raporlama, sohbet ve Sahibe yönetim paneli içeren çok cihazlı kontrol uygulaması.",
+  "lang": "tr",
+  "dir": "ltr",
+  "start_url": "./?v=18",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#120914",
-  "theme_color": "#ff70a6",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
+  "background_color": "#120912",
+  "theme_color": "#ff4fa3",
+  "categories": ["lifestyle", "utilities"],
+  "prefer_related_applications": false,
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%2328102c'/%3E%3Ccircle cx='96' cy='96' r='54' fill='%23ff70a6'/%3E%3Ctext x='96' y='118' font-size='64' text-anchor='middle' fill='%23120914' font-family='sans-serif'%3EK%3C/text%3E%3C/svg%3E",
+      "src": "./icon-192.png",
       "sizes": "192x192",
-      "type": "image/svg+xml"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "./screenshot-1.png",
+      "sizes": "1080x1920",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Kilit Sayacı ve Eklentiler"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Kilit Sayacı",
+      "short_name": "Sayaç",
+      "url": "./?v=18",
+      "icons": [
+        {
+          "src": "./icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }
