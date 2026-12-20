@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Kilit Kontrol v10.0 (Femme Protocol)</title>
+  <meta name="theme-color" content="#ff70a6">
+  <link rel="manifest" href="./manifest.json">
+  <title>Kilit Kontrol v11.0 (Full PWA)</title>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
@@ -132,12 +134,10 @@
     <div style="font-size:0.7rem; color:var(--gold); font-weight:900;">👑 KAYINVALİDE MUTLAK EMRİ</div>
     <div id="supreme-text" style="font-weight:800; color:#fff; margin-top:3px;"></div>
   </div>
-
   <div id="decree-banner" class="banner decree-banner" style="display:none;">
     <div style="font-size:0.7rem; color:#ff9ec2; font-weight:800;">SAHİBE EMRİ</div>
     <div id="decree-text" style="font-weight:700; color:#fff; margin-top:2px;"></div>
   </div>
-
   <div id="dress-banner" class="banner dress-banner" style="display:none;">
     <div style="display:flex; justify-content:space-between; align-items:center;">
       <span style="font-size:0.7rem; color:var(--pink); font-weight:700;">AKTİF KIYAFET & KOMBİN</span>
@@ -145,12 +145,12 @@
     </div>
     <div id="dress-text" style="margin-top:4px;"></div>
   </div>
-
   <div id="verify-banner" class="banner verify-banner" style="display:none;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
       <div>
         <div style="font-size:0.71rem; color:var(--blue); font-weight:700;">ACİL CANLI FOTOĞRAF (3 DK)</div>
         <div id="verify-note-text" style="font-size:0.78rem; color:#fff; margin-top:2px;"></div>
+        <div id="verify-seal-text" style="font-size:0.7rem; color:var(--gold); font-family:monospace;"></div>
       </div>
       <div style="text-align:right;">
         <div id="verify-code-text" style="font-size:1.1rem; font-weight:900; font-family:monospace; color:#fff; background:#0b151e; padding:3px 7px; border-radius:6px;"></div>
@@ -177,19 +177,15 @@
       </h1>
       <div id="timer" class="timer-display">30:00:00:00</div>
       <div id="status" class="status" style="color:var(--pink)">30 Gün Sabit Süre Hazır</div>
-
-      <div id="setup-panel">
-        <button class="btn-red" style="width:100%; padding:12px;" onclick="startFixed30Lock()">30 GÜNLÜK SABİT KİLİDİ BAŞLAT</button>
-      </div>
-
+      <div id="setup-panel"><button class="btn-red" style="width:100%; padding:12px;" onclick="startFixed30Lock()">30 GÜNLÜK SABİT KİLİDİ BAŞLAT</button></div>
       <div id="user-active-panel" style="display:none;">
-        <div style="font-size:0.75rem; color:var(--muted); text-align:center; margin-bottom:8px;">Artırma/düşürme yalnızca Sahibe ve Kayınvalide kontrolündedir.</div>
+        <div id="unlock-req-status" style="font-size:0.74rem; color:var(--warn); text-align:center; margin-bottom:8px;"></div>
         <div class="grid" style="margin-bottom:8px;">
           <button class="btn-blue" onclick="openReportModal('Anlık Canlı Fotoğraf Kanıtı', 15, 'live')">📷 Foto</button>
           <button class="btn-green" onclick="resistUrge()">Direndim +10</button>
         </div>
         <button id="guess-timer-btn" class="btn-purple" style="width:100%; display:none; margin-bottom:8px;" onclick="guessTimer()">Süre Bitti Mi? (Erken = +24Sa)</button>
-        <div id="quorum-msg" class="locked-overlay" style="display:none; margin-bottom:8px;">👑 Çift Onay Gerekli: Sahibe ve Kayınvalide onayı olmadan açılmaz.</div>
+        <div id="quorum-msg" class="locked-overlay" style="display:none; margin-bottom:8px;">👑 Çift Onay & XP Eşiği Gerekli</div>
         <div id="unlock-panel" class="grid" style="display:none;">
           <button class="btn-green" onclick="finishLock()">Güvenle Aç</button>
           <button class="btn-warn" onclick="unlockGamble()">Kumar (+100XP/+3G)</button>
@@ -197,15 +193,22 @@
       </div>
     </div>
 
-    <!-- HORMON & FORCED FEMİNİZASYON TAKİBİ -->
+    <!-- ZAMANLI PENCERE & KÜMÜLATİF HAKLAR -->
+    <div class="card">
+      <h2><span>Zaman Penceresi & Haklar</span><span id="window-status" class="badge">Kontrol</span></h2>
+      <div id="window-info" style="font-size:0.76rem; color:var(--muted); margin-bottom:8px;"></div>
+      <div class="grid">
+        <button class="btn-blue" onclick="claimWindowSlot('hygiene')">Hijyen Penceresi</button>
+        <button class="btn-purple" onclick="claimWindowSlot('checkin')">Yoklama Penceresi</button>
+      </div>
+    </div>
+
+    <!-- HORMON & FORCED FEM -->
     <div class="card pink-card">
       <h2><span style="color:var(--pink);">Hormon & Forced Fem Rejimi</span><span id="hormone-streak-badge" class="badge">0 Gün</span></h2>
       <div class="row-item">
-        <div>
-          <b id="hormone-protocol-label">E2 / Anti-Androjen Protokolü</b>
-          <div id="hormone-last-dose" style="font-size:0.72rem; color:var(--muted);">Henüz doz girilmedi</div>
-        </div>
-        <button class="btn-pink" onclick="logHormoneDose()">Doz Aldım (+20)</button>
+        <div><b id="hormone-protocol-label">E2 / Anti-Androjen Protokolü</b><div id="hormone-last-dose" style="font-size:0.72rem; color:var(--muted);">Henüz doz girilmedi</div></div>
+        <button class="btn-pink" onclick="logHormoneDose()">Doz (+20)</button>
       </div>
       <div id="fem-routine-list" class="scroll-box"></div>
     </div>
@@ -214,100 +217,58 @@
       <h2><span style="color:var(--gold);">Anal Plug Sayacı</span><span id="plug-size-badge" class="badge">Pasif</span></h2>
       <div id="plug-timer" class="sub-timer">00:00:00</div>
       <div id="plug-setup" class="grid">
-        <select id="plug-size-select" style="margin:0;">
-          <option value="Small (S)">Small (S)</option><option value="Medium (M)" selected>Medium (M)</option>
-          <option value="Large (L)">Large (L)</option><option value="XL Training">XL Training</option>
-        </select>
+        <select id="plug-size-select" style="margin:0;"><option value="Small (S)">Small (S)</option><option value="Medium (M)" selected>Medium (M)</option><option value="Large (L)">Large (L)</option><option value="XL Training">XL Training</option></select>
         <button class="btn-pink" onclick="startPlug()">Plug Takıldı</button>
       </div>
       <button id="plug-stop-btn" class="btn-green" style="width:100%; display:none;" onclick="stopPlug()">Plug Çıkarıldı</button>
     </div>
 
-    <div id="hygiene-card" class="card" style="display:none; border-color:var(--blue);">
-      <h2 style="color:var(--blue);">Hijyen İzni</h2>
-      <div id="hygiene-timer" style="font-size:1.45rem; font-weight:800; text-align:center; margin-bottom:8px;">00:00</div>
-      <button class="btn-green" style="width:100%" onclick="endHygiene()">Tekrar Kilitlendim</button>
-    </div>
-
-    <div id="checkin-card" class="card" style="display:none;">
-      <h2><span>Yoklama</span><span id="checkin-countdown" class="badge">--:--</span></h2>
-      <button class="btn-blue" style="width:100%" onclick="doCheckIn()">Yoklama Ver (+15 XP)</button>
-    </div>
-
+    <div id="hygiene-card" class="card" style="display:none; border-color:var(--blue);"><h2 style="color:var(--blue);">Hijyen İzni</h2><div id="hygiene-timer" style="font-size:1.45rem; font-weight:800; text-align:center; margin-bottom:8px;">00:00</div><button class="btn-green" style="width:100%" onclick="endHygiene()">Tekrar Kilitlendim</button></div>
+    <div id="checkin-card" class="card" style="display:none;"><h2><span>Yoklama</span><span id="checkin-countdown" class="badge">--:--</span></h2><button class="btn-blue" style="width:100%" onclick="doCheckIn()">Yoklama Ver (+15 XP)</button></div>
     <div class="card"><h2>Şifre Kasası</h2><div id="vault-display" class="vault-box">Kasa Boş</div></div>
     <div class="card"><h2>Dilekçe Gönder</h2><input type="text" id="req-input" placeholder="İzin talebi..."><button class="btn-purple" style="width:100%" onclick="sendRequest()">Gönder</button></div>
   </div>
 
-  <!-- SEKME 2: GARDIROP (İŞARETLEME SİSTEMLİ) -->
+  <!-- SEKME 2: GARDIROP -->
   <div id="tab-wardrobe" class="tab-page">
     <div class="card" style="border-color:var(--warn);">
       <h2 style="color:var(--warn);">Kıyafet Giyme / Çıkarma Onayı</h2>
       <p id="outfit-lock-info" style="font-size:0.77rem; color:var(--muted); margin:0 0 8px 0;"></p>
-      <div class="grid">
-        <button class="btn-warn" onclick="requestOutfitAction('Kıyafet Çıkarma İzni')">Çıkarma İzni</button>
-        <button class="btn-purple" onclick="requestOutfitAction('Seçili Kombini Giyme İzni')">Giyme İzni</button>
-      </div>
+      <div class="grid"><button class="btn-warn" onclick="requestOutfitAction('Kıyafet Çıkarma İzni')">Çıkarma İzni</button><button class="btn-purple" onclick="requestOutfitAction('Seçili Kombini Giyme İzni')">Giyme İzni</button></div>
     </div>
     <div id="wardrobe-direct-controls" class="card pink-card">
       <h2 style="color:var(--pink);">Hızlı Kombin</h2>
-      <div class="grid" style="margin-bottom:8px;">
-        <button class="btn-purple" onclick="applyPresetOutfit('tesettur')">Tesettür</button>
-        <button class="btn-pink" onclick="applyPresetOutfit('maid')">Sissy Maid</button>
-        <button class="btn-red" onclick="applyPresetOutfit('slut')">Lingerie</button>
-        <button class="btn-warn" onclick="applyRandomOutfit()">Rastgele</button>
-      </div>
+      <div class="grid" style="margin-bottom:8px;"><button class="btn-purple" onclick="applyPresetOutfit('tesettur')">Tesettür</button><button class="btn-pink" onclick="applyPresetOutfit('maid')">Sissy Maid</button><button class="btn-red" onclick="applyPresetOutfit('slut')">Lingerie</button><button class="btn-warn" onclick="applyRandomOutfit()">Rastgele</button></div>
       <button onclick="clearOutfit()" style="width:100%; background:#3a1d42;">Temizle</button>
     </div>
     <div class="card">
       <h2>Kombin Seç</h2>
-      <div class="cat-label">Baş / Tesettür</div><select id="sel-bas"></select>
-      <div class="cat-label">Üst / Dış</div><select id="sel-ust"></select>
-      <div class="cat-label">Alt</div><select id="sel-alt"></select>
-      <div class="cat-label">İç</div><select id="sel-ic"></select>
-      <div class="cat-label">Ek</div><select id="sel-ek"></select>
+      <div class="cat-label">Baş / Tesettür</div><select id="sel-bas"></select><div class="cat-label">Üst / Dış</div><select id="sel-ust"></select><div class="cat-label">Alt</div><select id="sel-alt"></select><div class="cat-label">İç</div><select id="sel-ic"></select><div class="cat-label">Ek</div><select id="sel-ek"></select>
       <button id="btn-save-outfit" class="btn-pink" style="width:100%; margin-top:4px;" onclick="saveSelectedOutfit()">Aktif Et & Giyildi İşaretle</button>
     </div>
     <div class="card">
       <h2>Gardırop İşaretleme & Parça Ekle</h2>
-      <select id="add-cloth-cat">
-        <option value="bas">Baş / Tesettür</option><option value="ust">Üst</option>
-        <option value="alt">Alt</option><option value="ic">İç</option><option value="ek">Ek</option>
-      </select>
+      <select id="add-cloth-cat"><option value="bas">Baş / Tesettür</option><option value="ust">Üst</option><option value="alt">Alt</option><option value="ic">İç</option><option value="ek">Ek</option></select>
       <div class="grid"><input type="text" id="add-cloth-name" placeholder="Parça adı..." style="margin:0;"><button class="btn-green" onclick="addWardrobeItem()">Ekle</button></div>
       <div id="wardrobe-manage-list" class="scroll-box" style="margin-top:10px;"></div>
     </div>
   </div>
 
-  <!-- SEKME 3: EĞİTİM & MAĞAZA -->
+  <!-- SEKME 3: EĞİTİM, OYLAMA & MAĞAZA -->
   <div id="tab-tasks" class="tab-page">
-    <div id="mantra-card" class="card" style="display:none; border-color:var(--accent);">
-      <h2 style="color:var(--accent);"><span>Mantra Cezası</span><span id="mantra-progress" class="badge">0/0</span></h2>
-      <div id="mantra-target" style="font-size:0.83rem; font-weight:700; color:#fff; background:#311226; padding:9px; border-radius:10px; margin-bottom:8px;"></div>
-      <input type="text" id="mantra-input" placeholder="Elle yaz (Yapıştırma kapalı)..." onpaste="return false;" autocomplete="off">
-      <button class="btn-red" style="width:100%" onclick="submitMantra()">Onayla</button>
-    </div>
-
+    <div id="mantra-card" class="card" style="display:none; border-color:var(--accent);"><h2 style="color:var(--accent);"><span>Mantra Cezası</span><span id="mantra-progress" class="badge">0/0</span></h2><div id="mantra-target" style="font-size:0.83rem; font-weight:700; color:#fff; background:#311226; padding:9px; border-radius:10px; margin-bottom:8px;"></div><input type="text" id="mantra-input" placeholder="Elle yaz..." onpaste="return false;" autocomplete="off"><button class="btn-red" style="width:100%" onclick="submitMantra()">Onayla</button></div>
     <div class="card"><h2>Aktif Görevler <span id="task-count" class="badge">0</span></h2><div id="task-list" style="font-size:0.8rem; color:var(--muted);">Bekleyen görev yok.</div></div>
 
-    <div class="card gold-card">
-      <h2 style="color:var(--gold);"><span>Kayınvalide & Kayınpeder Hizmeti</span><span class="badge">Raporlu</span></h2>
-      <div id="family-list" class="scroll-box"></div>
+    <!-- GÖREV OYLAMASI -->
+    <div class="card kv-card">
+      <h2 style="color:var(--gold);"><span>Görev Öncelik Oylaması</span><span class="badge">KV & Sahibe</span></h2>
+      <div id="vote-list" class="scroll-box"></div>
     </div>
 
-    <div class="card pink-card">
-      <h2 style="color:var(--pink);"><span>Sissy Maid Temizlik</span><span id="chore-count" class="badge">16</span></h2>
-      <div class="grid" style="margin-bottom:8px;"><input type="text" id="custom-chore-input" placeholder="Yeni iş..." style="margin:0;"><button class="btn-pink" onclick="addCustomChore()">+ Ekle</button></div>
-      <div id="maid-list" class="scroll-box"></div>
-    </div>
-
+    <div class="card gold-card"><h2 style="color:var(--gold);"><span>Kayınvalide & Kayınpeder Hizmeti</span><span class="badge">Raporlu</span></h2><div id="family-list" class="scroll-box"></div></div>
+    <div class="card pink-card"><h2 style="color:var(--pink);"><span>Sissy Maid Temizlik</span><span id="chore-count" class="badge">16</span></h2><div class="grid" style="margin-bottom:8px;"><input type="text" id="custom-chore-input" placeholder="Yeni iş..." style="margin:0;"><button class="btn-pink" onclick="addCustomChore()">+ Ekle</button></div><div id="maid-list" class="scroll-box"></div></div>
     <div class="card"><h2>Gönderilen Raporlar</h2><div id="user-reports-list" class="scroll-box" style="font-size:0.77rem; color:var(--muted);">Henüz rapor yok.</div></div>
-
-    <div class="card">
-      <h2>İtiraf Defteri</h2>
-      <textarea id="journal-input" rows="2" placeholder="İtiraf veya not..."></textarea>
-      <button class="btn-purple" style="width:100%; margin-bottom:8px;" onclick="addJournalEntry()">Kaydet (+10 XP)</button>
-      <div id="journal-list" class="scroll-box" style="font-size:0.75rem; color:var(--muted);"></div>
-    </div>
+    <div class="card"><h2>İtiraf Defteri</h2><textarea id="journal-input" rows="2" placeholder="İtiraf veya not..."></textarea><button class="btn-purple" style="width:100%; margin-bottom:8px;" onclick="addJournalEntry()">Kaydet (+10 XP)</button><div id="journal-list" class="scroll-box" style="font-size:0.75rem; color:var(--muted);"></div></div>
 
     <div class="card" style="border-color:var(--ok);">
       <h2 style="color:var(--ok);">Uygulama İçi Mağaza (<span id="shop-xp" style="color:var(--warn)">0</span> XP)</h2>
@@ -322,18 +283,15 @@
         <div class="row-item"><span><b>Sahibe Af Dilekçesi</b></span><button class="btn-blue" style="padding:6px 10px;" onclick="buyShop('mercyReq', 75)">75 XP</button></div>
       </div>
     </div>
-
     <div class="card"><h2>Kural Kitabı</h2><div id="rule-list"></div></div>
   </div>
 
-  <!-- SEKME 4: ÇİFT SOHBET (GENEL + SAHİBE & KAYNANA ÖZEL) -->
+  <!-- SEKME 4: ÇİFT SOHBET -->
   <div id="tab-chat" class="tab-page">
     <div class="card">
       <h2><span>Genel İletişim Odası</span><span id="chat-mode-badge" class="badge">Köle: Hazır Cevap</span></h2>
       <div id="chat-box" class="chat-box"></div>
-      <div id="admin-chat-controls" style="display:none;">
-        <div class="grid"><input type="text" id="chat-input" placeholder="Mesaj yaz..." style="margin:0;"><button class="btn-green" onclick="sendAdminChat()">Gönder</button></div>
-      </div>
+      <div id="admin-chat-controls" style="display:none;"><div class="grid"><input type="text" id="chat-input" placeholder="Mesaj yaz..." style="margin:0;"><button class="btn-green" onclick="sendAdminChat()">Gönder</button></div></div>
       <div id="slave-chat-controls">
         <div class="cat-label">Köle Hazır Cevapları</div>
         <div class="grid" style="margin-bottom:6px;">
@@ -346,7 +304,6 @@
         </div>
       </div>
     </div>
-
     <div id="vip-chat-card" class="card kv-card" style="display:none;">
       <h2 style="color:var(--gold);"><span>Sahibe & Kaynana Özel Sohbet</span><span class="badge">Gizli</span></h2>
       <div id="vip-chat-box" class="chat-box"></div>
@@ -354,34 +311,32 @@
     </div>
   </div>
 
-  <!-- SEKME 5: OYUNLAR -->
+  <!-- SEKME 5: OYUNLAR (WORDLE + 7 OYUN) -->
   <div id="tab-games" class="tab-page">
     <div id="games-locked-msg" class="locked-overlay" style="display:none;">🔒 Oyunlar yasaklandı!</div>
     <div id="games-content">
       <div class="card pink-card">
         <h2 style="color:var(--pink);">Kategorili Görev Çek</h2>
         <div class="grid-3">
-          <button class="btn-pink" onclick="giveCategoryTask('maid')">Maid</button>
-          <button class="btn-purple" onclick="giveCategoryTask('fem')">Fem/Hormon</button>
-          <button class="btn-warn" onclick="giveCategoryTask('family')">Aile</button>
-          <button class="btn-blue" onclick="giveCategoryTask('plug')">Plug</button>
-          <button class="btn-yellow" onclick="giveCategoryTask('discipline')">Disiplin</button>
-          <button class="btn-red" onclick="giveCategoryTask('bdsm')">BDSM</button>
+          <button class="btn-pink" onclick="giveCategoryTask('maid')">Maid</button><button class="btn-purple" onclick="giveCategoryTask('fem')">Fem/Hormon</button><button class="btn-warn" onclick="giveCategoryTask('family')">Aile</button>
+          <button class="btn-blue" onclick="giveCategoryTask('plug')">Plug</button><button class="btn-yellow" onclick="giveCategoryTask('discipline')">Disiplin</button><button class="btn-red" onclick="giveCategoryTask('bdsm')">BDSM</button>
         </div>
       </div>
-      <div class="card"><h2>Kader Kartları</h2><div class="grid-4"><div class="fate-card" onclick="drawFateCard()">?</div><div class="fate-card" onclick="drawFateCard()">?</div><div class="fate-card" onclick="drawFateCard()">?</div><div class="fate-card" onclick="drawFateCard()">?</div></div></div>
+
+      <!-- KELİME TAHMİNİ (WORDLE) -->
       <div class="card">
-        <h2><span>Simon Hafıza</span><span id="simon-status" class="badge">Hazır</span></h2>
-        <div class="grid" style="margin-bottom:8px;">
-          <div id="sp-0" class="simon-pad" style="background:#ff3b7f;" onclick="simonPress(0)"></div>
-          <div id="sp-1" class="simon-pad" style="background:#43aa8b;" onclick="simonPress(1)"></div>
-          <div id="sp-2" class="simon-pad" style="background:#72efdd;" onclick="simonPress(2)"></div>
-          <div id="sp-3" class="simon-pad" style="background:#f9c74f;" onclick="simonPress(3)"></div>
+        <h2><span>Kelime Tahmini (5 Harf)</span><span id="wordle-tries" class="badge">0/4</span></h2>
+        <div id="wordle-board" style="font-family:monospace; font-size:0.85rem; margin-bottom:8px;"></div>
+        <div class="grid">
+          <input type="text" id="wordle-input" maxlength="5" placeholder="5 harf (ör: KAFES)" style="margin:0; text-transform:uppercase;">
+          <button class="btn-purple" onclick="submitWordle()">Tahmin (+60/-12Sa)</button>
         </div>
-        <button class="btn-purple" style="width:100%" onclick="startSimon()">Başlat</button>
       </div>
+
+      <div class="card"><h2>Kader Kartları</h2><div class="grid-4"><div class="fate-card" onclick="drawFateCard()">?</div><div class="fate-card" onclick="drawFateCard()">?</div><div class="fate-card" onclick="drawFateCard()">?</div><div class="fate-card" onclick="drawFateCard()">?</div></div></div>
+      <div class="card"><h2><span>Simon Hafıza</span><span id="simon-status" class="badge">Hazır</span></h2><div class="grid" style="margin-bottom:8px;"><div id="sp-0" class="simon-pad" style="background:#ff3b7f;" onclick="simonPress(0)"></div><div id="sp-1" class="simon-pad" style="background:#43aa8b;" onclick="simonPress(1)"></div><div id="sp-2" class="simon-pad" style="background:#72efdd;" onclick="simonPress(2)"></div><div id="sp-3" class="simon-pad" style="background:#f9c74f;" onclick="simonPress(3)"></div></div><button class="btn-purple" style="width:100%" onclick="startSimon()">Başlat</button></div>
       <div class="card"><h2>Çarkıfelek</h2><div class="wheel-wrap"><div class="pointer"></div><canvas id="wheelCanvas" width="210" height="210"></canvas><button class="btn-purple" style="width:100%; margin-top:10px;" onclick="spinWheel()">ÇEVİR</button></div></div>
-      <div class="card"><h2>Rus Ruleti & Sabır</h2><button class="btn-red" style="width:100%; margin-bottom:10px;" onclick="playRoulette()">Rus Ruleti (+2G / +12Sa)</button><div id="hold-box" onmousedown="startHold(event)" onmouseup="stopHold()" onmouseleave="stopHold()" ontouchstart="startHold(event)" ontouchend="stopHold()" ontouchcancel="stopHold()">SABIR: 30 SN BASILI TUT</div></div>
+      <div class="card"><h2>Rus Ruleti & Sabır</h2><button class="btn-red" style="width:100%; margin-bottom:10px;" onclick="playRoulette()">Rus Ruleti (+2G / +6Sa)</button><div id="hold-box" onmousedown="startHold(event)" onmouseup="stopHold()" onmouseleave="stopHold()" ontouchstart="startHold(event)" ontouchend="stopHold()" ontouchcancel="stopHold()">SABIR: 30 SN BASILI TUT</div></div>
       <div class="card"><h2>Zar, Yazı-Tura & Refleks</h2><div class="grid" style="margin-bottom:8px;"><button class="btn-warn" onclick="playDice()">Zar</button><button class="btn-red" onclick="playCoinFlip()">Yazı-Tura</button></div><div id="reflex-box" onclick="handleReflexClick()">Refleks (Yeşil olunca dokun)</div></div>
       <div class="card"><h2>Sayı Tahmini & Tap Rush</h2><div class="grid" style="margin-bottom:8px;"><input type="number" id="guess-num-input" min="1" max="10" value="5" style="margin:0;"><button class="btn-blue" onclick="playNumberGuess()">Tahmin Et</button></div><button id="tap-rush-btn" class="btn-gold" style="width:100%" onclick="handleTapRush()">Tap Rush (5 sn - Hedef 25)</button></div>
     </div>
@@ -392,7 +347,6 @@
     <div id="admin-login-card" class="card kh-card">
       <h2 style="color:var(--purple);">Yönetim Girişi</h2>
       <p style="font-size:0.75rem; color:var(--muted); margin:0 0 8px 0;">Sahibe: 1234 | Kayınvalide: 9999</p>
-      <div id="pin-cooldown-msg" class="locked-overlay" style="display:none;"></div>
       <input type="password" id="admin-pin-input" placeholder="PIN...">
       <button class="btn-purple" style="width:100%" onclick="verifyAdminPin()">AÇ</button>
     </div>
@@ -406,74 +360,35 @@
         <div id="kv-super-section" class="card kv-card" style="display:none; margin-bottom:12px;">
           <h2 style="color:var(--gold);">👑 KAYINVALİDE ÜST YETKİ</h2>
           <div class="grid" style="margin-bottom:8px;"><input type="text" id="kv-supreme-input" placeholder="Mutlak emir..." style="margin:0;"><button class="btn-gold" onclick="kvSetSupremeDecree()">Yayınla</button></div>
-          <div class="grid-3" style="margin-bottom:8px;">
-            <button class="btn-red" onclick="kvPunishSahibe(1, 0)">Sahibe +1</button>
-            <button class="btn-black" onclick="kvPunishSahibe(3, 720)">Sahibe +12Sa</button>
-            <button onclick="kvClearSahibePenalties()" style="background:#333;">Af</button>
-          </div>
+          <div class="grid-3" style="margin-bottom:8px;"><button class="btn-red" onclick="kvPunishSahibe(1,0)">Sahibe +1</button><button class="btn-black" onclick="kvPunishSahibe(3,720)">Sahibe +12Sa</button><button onclick="kvClearSahibePenalties()" style="background:#333;">Af</button></div>
           <button class="btn-warn" style="width:100%; margin-bottom:8px;" onclick="kvForceSahibeAudit()">Sahibeden Zorunlu Rapor İste</button>
-          <div class="grid" style="margin-bottom:8px;">
-            <button class="btn-black" onclick="kvBlackCard()">⬛ SİYAH KART (+5G)</button>
-            <button class="btn-gold" onclick="triggerSummon('Kayınvalide')">🔔 ACİL ZİL</button>
-          </div>
-          <div class="grid" style="margin-bottom:8px;">
-            <button id="btn-restrict-sahibe" onclick="kvToggleSahibeRestrict()">Sahibe: SERBEST</button>
-            <button id="btn-quorum-lock" onclick="kvToggleQuorum()">Çift Onay: KAPALI</button>
-          </div>
-          <div class="grid">
-            <button onclick="kvResetSahibePin()" style="background:#333;">Sahibe PIN</button>
-            <button onclick="changeKvPin()" style="background:#333;">KV PIN</button>
-          </div>
+          <div class="grid" style="margin-bottom:8px;"><button class="btn-black" onclick="kvBlackCard()">⬛ SİYAH KART (+5G)</button><button class="btn-gold" onclick="triggerSummon('Kayınvalide')">🔔 ACİL ZİL</button></div>
+          <div class="grid" style="margin-bottom:8px;"><button id="btn-restrict-sahibe" onclick="kvToggleSahibeRestrict()">Sahibe: SERBEST</button><button id="btn-quorum-lock" onclick="kvToggleQuorum()">Çift Onay: AÇIK</button></div>
+          <div class="grid"><button onclick="kvResetSahibePin()" style="background:#333;">Sahibe PIN</button><button onclick="changeKvPin()" style="background:#333;">KV PIN</button></div>
         </div>
 
-        <div class="card" style="border-color:var(--pink); background:#281128; margin-bottom:12px;">
-          <h2 style="color:var(--pink);"><span>Gelen Raporlar</span><span id="admin-rep-count" class="badge">0</span></h2>
-          <div id="admin-reports-box" class="scroll-box" style="font-size:0.77rem; color:var(--muted);">Bekleyen rapor yok.</div>
+        <div class="cat-label" style="color:var(--blue);">Mühür Kodu & XP Kilit Eşiği</div>
+        <div class="grid" style="margin-bottom:8px;">
+          <input type="text" id="kh-seal-input" placeholder="Mühür (ör: KRM-26)" style="margin:0;">
+          <input type="number" id="kh-min-xp-input" value="200" style="margin:0;">
         </div>
+        <button class="btn-blue" style="width:100%; margin-bottom:10px;" onclick="khSavePolicy()">Mühür & XP Eşiğini Kaydet</button>
 
-        <div id="kh-photo-review" class="card" style="display:none; border-color:var(--blue); background:#132234; margin-bottom:12px;">
-          <h2 style="color:var(--blue);"><span>3 dk Kanıt</span><span id="kh-review-code" class="badge"></span></h2>
-          <img id="kh-review-img" class="proof-img" src="" alt="Kanıt">
-          <div class="grid-3">
-            <button class="btn-green" onclick="khResolvePhoto('approve')">Onayla</button>
-            <button class="btn-warn" onclick="khResolvePhoto('retry')">Tekrar</button>
-            <button class="btn-red" onclick="khResolvePhoto('punish')">Red (+12Sa)</button>
-          </div>
-        </div>
-
+        <div class="card" style="border-color:var(--pink); background:#281128; margin-bottom:12px;"><h2 style="color:var(--pink);"><span>Gelen Raporlar</span><span id="admin-rep-count" class="badge">0</span></h2><div id="admin-reports-box" class="scroll-box" style="font-size:0.77rem; color:var(--muted);">Bekleyen rapor yok.</div></div>
+        <div id="kh-photo-review" class="card" style="display:none; border-color:var(--blue); background:#132234; margin-bottom:12px;"><h2 style="color:var(--blue);"><span>3 dk Kanıt</span><span id="kh-review-code" class="badge"></span></h2><img id="kh-review-img" class="proof-img" src="" alt="Kanıt"><div class="grid-3"><button class="btn-green" onclick="khResolvePhoto('approve')">Onayla</button><button class="btn-warn" onclick="khResolvePhoto('retry')">Tekrar</button><button class="btn-red" onclick="khResolvePhoto('punish')">Red (+12Sa)</button></div></div>
         <div id="kh-requests-wrap" style="margin-bottom:10px;"></div>
 
         <div class="cat-label" style="color:var(--gold);">Çift Onaylı Kilit Açma</div>
-        <div class="grid" style="margin-bottom:10px;">
-          <button id="btn-approve-kh" class="btn-purple" onclick="approveUnlock('sahibe')">Sahibe Açma Onayı</button>
-          <button id="btn-approve-kv" class="btn-gold" onclick="approveUnlock('kayinvalide')">KV Açma Onayı</button>
-        </div>
+        <div class="grid" style="margin-bottom:10px;"><button id="btn-approve-kh" class="btn-purple" onclick="approveUnlock('sahibe')">Sahibe Onay</button><button id="btn-approve-kv" class="btn-gold" onclick="approveUnlock('kayinvalide')">KV Onay</button></div>
 
         <div class="grid" style="margin-bottom:8px;"><input type="text" id="kh-decree-input" placeholder="Sahibe Emri..." style="margin:0;"><button class="btn-red" onclick="khSetDecree()">Yayınla</button></div>
-        <div class="grid-3" style="margin-bottom:8px;">
-          <button class="btn-yellow" onclick="khGiveYellowCard()">🟨 Sarı</button>
-          <button class="btn-red" onclick="khGiveRedCard()">🟥 Kırmızı</button>
-          <button class="btn-warn" onclick="triggerSummon(roleLabel())">🔔 Zil</button>
-        </div>
+        <div class="grid-3" style="margin-bottom:8px;"><button class="btn-yellow" onclick="khGiveYellowCard()">🟨 Sarı</button><button class="btn-red" onclick="khGiveRedCard()">🟥 Kırmızı</button><button class="btn-warn" onclick="triggerSummon(roleLabel())">🔔 Zil</button></div>
         <div class="grid" style="margin-bottom:8px;"><input type="text" id="kh-verify-note" value="Hormon/Kıyafet + Kilit + Kod" style="margin:0;"><button class="btn-blue" onclick="khGenVerifyCode()">📷 Foto (3dk)</button></div>
         <div class="grid" style="margin-bottom:8px;"><input type="number" id="kh-custom-mins" value="1440" style="margin:0;"><button class="btn-purple" onclick="khApplyCustomTime()">Uygula</button></div>
-        <div class="grid-3" style="margin-bottom:8px;">
-          <button class="btn-red" onclick="modifyTime(1440, roleLabel() + ' +1G')">+1 Gün</button>
-          <button class="btn-red" onclick="modifyTime(7200, roleLabel() + ' +5G')">+5 Gün</button>
-          <button class="btn-green" onclick="modifyTime(-1440, roleLabel() + ' -1G')">-1 Gün</button>
-        </div>
+        <div class="grid-3" style="margin-bottom:8px;"><button class="btn-red" onclick="modifyTime(1440,roleLabel()+' +1G')">+1 Gün</button><button class="btn-red" onclick="modifyTime(7200,roleLabel()+' +5G')">+5 Gün</button><button class="btn-green" onclick="modifyTime(-1440,roleLabel()+' -1G')">-1 Gün</button></div>
         <div class="grid" style="margin-bottom:8px;"><button id="btn-blind" onclick="toggleBlindMode()">Kör: KAPALI</button><button id="btn-freeze" onclick="toggleFreezeMode()">Dondur: KAPALI</button></div>
-        <div class="grid-3" style="margin-bottom:10px;">
-          <button id="btn-outfit-lock" onclick="toggleOutfitLock()">Kıyafet: SERBEST</button>
-          <button id="btn-games-lock" onclick="toggleGamesLock()">Oyun: AÇIK</button>
-          <button id="btn-shop-lock" onclick="toggleShopLock()">Mağaza: AÇIK</button>
-        </div>
-        <div class="grid" style="margin-bottom:10px;">
-          <button class="btn-purple" onclick="applyPresetOutfit('tesettur')">Tesettür</button>
-          <button class="btn-pink" onclick="applyPresetOutfit('maid')">Maid</button>
-          <button class="btn-red" onclick="applyPresetOutfit('slut')">Lingerie</button>
-          <button class="btn-warn" onclick="applyRandomOutfit()">Rastgele</button>
-        </div>
+        <div class="grid-3" style="margin-bottom:10px;"><button id="btn-outfit-lock" onclick="toggleOutfitLock()">Kıyafet: SERBEST</button><button id="btn-games-lock" onclick="toggleGamesLock()">Oyun: AÇIK</button><button id="btn-shop-lock" onclick="toggleShopLock()">Mağaza: AÇIK</button></div>
+        <div class="grid" style="margin-bottom:10px;"><button class="btn-purple" onclick="applyPresetOutfit('tesettur')">Tesettür</button><button class="btn-pink" onclick="applyPresetOutfit('maid')">Maid</button><button class="btn-red" onclick="applyPresetOutfit('slut')">Lingerie</button><button class="btn-warn" onclick="applyRandomOutfit()">Rastgele</button></div>
         <div class="grid" style="margin-bottom:8px;"><input type="text" id="kh-mantra-text" value="Ben itaatkar ve feminen hizmetçiyim" style="margin:0;"><input type="number" id="kh-mantra-count" value="5" style="margin:0;"></div>
         <button class="btn-red" style="width:100%; margin-bottom:10px;" onclick="khAssignMantra()">Mantra Ver</button>
         <div class="grid" style="margin-bottom:8px;"><button class="btn-blue" onclick="khGrantHygiene()">15dk Hijyen</button><button id="btn-checkin-toggle" onclick="toggleCheckIn()">Yoklama: AÇIK</button></div>
@@ -488,27 +403,12 @@
 
   <!-- SİSTEM -->
   <div id="tab-sys" class="tab-page">
-    <div class="card" style="border-color:var(--ok);">
-      <h2 style="color:var(--ok);">Firebase Bağlantısı</h2>
-      <input type="text" id="fb-url" placeholder="https://...firebasedatabase.app">
-      <input type="text" id="fb-room" placeholder="Gizli Oda Kodu">
-      <div class="grid"><button class="btn-green" onclick="connectFirebase()">Bağlan</button><button onclick="disconnectFirebase()" style="background:#333;">Kes</button></div>
-    </div>
+    <div class="card" style="border-color:var(--ok);"><h2 style="color:var(--ok);">Firebase Bağlantısı</h2><input type="text" id="fb-url" placeholder="https://...firebasedatabase.app"><input type="text" id="fb-room" placeholder="Gizli Oda Kodu"><div class="grid"><button class="btn-green" onclick="connectFirebase()">Bağlan</button><button onclick="disconnectFirebase()" style="background:#333;">Kes</button></div></div>
     <div class="card">
       <h2>İstatistikler & Yedek</h2>
-      <div class="stats-row" style="margin-bottom:12px;">
-        <div><span id="st-penalties" class="stats-val">0</span>Ceza</div>
-        <div><span id="st-tasks" class="stats-val">0</span>Görev</div>
-        <div><span id="st-plug" class="stats-val" style="color:var(--pink)">0 dk</span>Plug</div>
-        <div><span id="st-urge" class="stats-val" style="color:var(--ok)">0</span>Direnç</div>
-        <div><span id="st-xp" class="stats-val" style="color:var(--warn)">0</span>XP</div>
-      </div>
-      <div class="grid" style="margin-bottom:8px;">
-        <button onclick="exportData()">JSON Yedek</button>
-        <button onclick="exportArchive()">Arşiv İndir</button>
-      </div>
-      <button onclick="document.getElementById('import-file').click()" style="width:100%; margin-bottom:8px;">JSON Yükle</button>
-      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+      <div class="stats-row" style="margin-bottom:12px;"><div><span id="st-penalties" class="stats-val">0</span>Ceza</div><div><span id="st-tasks" class="stats-val">0</span>Görev</div><div><span id="st-plug" class="stats-val" style="color:var(--pink)">0 dk</span>Plug</div><div><span id="st-urge" class="stats-val" style="color:var(--ok)">0</span>Direnç</div><div><span id="st-xp" class="stats-val" style="color:var(--warn)">0</span>XP</div></div>
+      <div class="grid" style="margin-bottom:8px;"><button onclick="exportData()">JSON Yedek</button><button onclick="exportArchive()">Arşiv İndir</button></div>
+      <button onclick="document.getElementById('import-file').click()" style="width:100%; margin-bottom:8px;">JSON Yükle</button><input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
       <button onclick="emergencyReset()" style="width:100%; background:#4a1324; color:#ff9ec2;">Acil Sıfırlama</button>
     </div>
     <div class="card"><h2>Günlük</h2><div id="logs" class="log-box">Henüz kayıt yok.</div></div>
@@ -524,7 +424,12 @@
   </div>
 
 <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  }
+
   const FIXED_30_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+  const WORDLE_TARGETS = ['KAFES', 'ITaat'.toUpperCase(), 'FERACE', 'MÜHÜR'.replace('Ü','U'), 'ONAYL'];
   const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
 
   const DEFAULT_WARDROBE = {
@@ -534,229 +439,152 @@
     ic: ["Dantelli Pembe Külot", "Saten Tanga", "Fırfırlı Sissy Külot", "Bel İnceltici Korse", "Jartiyer Takımı"],
     ek: ["Yok", "Siyah Tasma", "Kıyafet Altı Plug", "Oje + Parlatıcı", "Zilli Halhal"]
   };
-
-  const FEM_ROUTINE = [
-    "Akşam cilt bakımı + serum", "Feminen duruş & yürüyüş (15 dk)",
-    "İnce ses tonu okuma (10 dk)", "Tırnak/oje kontrolü & bakım"
-  ];
-
+  const FEM_ROUTINE = ["Akşam cilt bakımı + serum", "Feminen duruş & yürüyüş (15 dk)", "İnce ses tonu okuma (10 dk)", "Tırnak/oje kontrolü & bakım"];
   const FAMILY_TASKS = [
     { text: "Kayınvalide ve kayınpedere hürmetle hal hatır sor / el öp", xp: 30 },
-    { text: "Çay, kahve ve ikram servisi", xp: 25 },
-    { text: "Aile sofrasını kur ve topla", xp: 35 },
-    { text: "Kayınvalidenin mutfak yardımcılığı", xp: 40 },
-    { text: "Ziyaret sonrası evi teslim et", xp: 35 }
+    { text: "Çay, kahve ve ikram servisi", xp: 25 }, { text: "Aile sofrasını kur ve topla", xp: 35 },
+    { text: "Kayınvalidenin mutfak yardımcılığı", xp: 40 }, { text: "Ziyaret sonrası evi teslim et", xp: 35 }
   ];
-
   const DEFAULT_CHORES = [
-    { id:1, text:"Mutfak tezgahı parlat", xp:25 }, { id:2, text:"Bulaşıkları yıka/diz", xp:20 },
-    { id:3, text:"Buzdolabı rafları sil", xp:30 }, { id:4, text:"Çöpleri topla", xp:15 },
-    { id:5, text:"Tüm evi süpür", xp:30 }, { id:6, text:"Diz çökerek yer sil", xp:40 },
-    { id:7, text:"Mobilya/ayna tozu al", xp:20 }, { id:8, text:"Yatak/oda topla", xp:15 },
-    { id:9, text:"Banyo lavabo parlat", xp:25 }, { id:10, text:"Duşakabin dezenfekte", xp:35 },
-    { id:11, text:"Çamaşır makinesi", xp:20 }, { id:12, text:"Çamaşır katla/diz", xp:25 },
-    { id:13, text:"5 parça ütüle", xp:35 }, { id:14, text:"Antre sil", xp:20 },
-    { id:15, text:"Cam/balkon sil", xp:30 }, { id:16, text:"Çay/kahve sun", xp:25 }
+    { id:1,text:"Mutfak tezgahı parlat",xp:25},{id:2,text:"Bulaşıkları yıka/diz",xp:20},{id:3,text:"Buzdolabı rafları sil",xp:30},{id:4,text:"Çöpleri topla",xp:15},
+    {id:5,text:"Tüm evi süpür",xp:30},{id:6,text:"Diz çökerek yer sil",xp:40},{id:7,text:"Mobilya/ayna tozu al",xp:20},{id:8,text:"Yatak/oda topla",xp:15},
+    {id:9,text:"Banyo lavabo parlat",xp:25},{id:10,text:"Duşakabin dezenfekte",xp:35},{id:11,text:"Çamaşır makinesi",xp:20},{id:12,text:"Çamaşır katla/diz",xp:25},
+    {id:13,text:"5 parça ütüle",xp:35},{id:14,text:"Antre sil",xp:20},{id:15,text:"Cam/balkon sil",xp:30},{id:16,text:"Çay/kahve sun",xp:25}
   ];
-
   const TASK_POOLS = {
-    maid: ["[Maid] Önlükle mutfağı topla", "[Maid] Diz çökerek yer sil"],
-    fem: ["[Hormon/Fem] Doz + 15dk ayna pratiği", "[Fem] Feminen yürüyüş raporu"],
-    family: ["[Aile] Kayınvalideye servis", "[Aile] Sofrayı topla"],
-    plug: ["[Plug] 60dk plug eğitimi", "[Plug] 20 yavaş squat"],
-    discipline: ["[Disiplin] 30dk köşede bekle", "[Disiplin] 3dk soğuk duş"],
-    bdsm: ["[BDSM] 20dk eller arkada bekle", "[BDSM] Tasma ile bekle"]
+    maid:["[Maid] Önlükle mutfağı topla","[Maid] Diz çökerek yer sil"], fem:["[Hormon/Fem] Doz + 15dk ayna pratiği","[Fem] Feminen yürüyüş raporu"],
+    family:["[Aile] Kayınvalideye servis","[Aile] Sofrayı topla"], plug:["[Plug] 60dk plug eğitimi","[Plug] 20 yavaş squat"],
+    discipline:["[Disiplin] 30dk köşede bekle","[Disiplin] 3dk soğuk duş"], bdsm:["[BDSM] 20dk eller arkada bekle","[BDSM] Tasma ile bekle"]
   };
-
   const DEFAULT_RULES = [
-    { id:1, text:"Kafese izinsiz dokunma", mins:1440 },
-    { id:2, text:"İzinsiz kıyafet değişimi", mins:720 },
-    { id:3, text:"Aileye saygısızlık/ihmal", mins:2880 },
-    { id:4, text:"Hormon/rapor atlama", mins:1440 }
+    {id:1,text:"Kafese izinsiz dokunma",mins:1440},{id:2,text:"İzinsiz kıyafet değişimi",mins:720},
+    {id:3,text:"Aileye saygısızlık/ihmal",mins:2880},{id:4,text:"Hormon/rapor atlama",mins:1440}
   ];
 
   function createDefaultState() {
     return {
-      active: false, endTime: 0, blindMode: false, frozen: false, frozenRemaining: 0,
-      pin: "1234", kvPin: "9999", vaultSecret: "", lastPing: 0,
-      liveDecree: "", supremeDecree: "",
-      sahibeRestricted: false, quorumRequired: true,
-      unlockApprovals: { sahibe: false, kayinvalide: false },
-      sahibePenalties: 0, summon: { active:false, by:"", msg:"", ts:0 },
-      yellowCards: 0, outfitLocked: false, gamesLocked: false, shopLocked: false,
-      verifyCode: "", verifyNote: "", verifyPhoto: "", verifyDeadline: 0, verifyPenalized: false,
-      wardrobe: JSON.parse(JSON.stringify(DEFAULT_WARDROBE)),
-      wornMarks: {}, activeOutfit: { bas:"", ust:"", alt:"", ic:"", ek:"" },
-      hormones: { streak: 0, lastDose: "" },
-      chores: JSON.parse(JSON.stringify(DEFAULT_CHORES)),
-      reports: [], archive: [], journal: [], messages: [], vipMessages: [],
-      plugActive: false, plugStart: 0, plugSize: "Medium (M)",
-      mantra: { active:false, text:"", target:0, done:0 },
-      hygieneActive: false, hygieneEnd: 0, checkInEnabled: true, checkInHours: 12, nextCheckIn: 0,
-      activeTasks: [], rules: DEFAULT_RULES, requests: [],
-      stats: { penalties:0, tasksDone:0, games:0, xp:0, plugMins:0, urgeResisted:0 }, logs: []
+      active:false,endTime:0,blindMode:false,frozen:false,frozenRemaining:0,
+      pin:"1234",kvPin:"9999",vaultSecret:"",lastPing:0,sealId:"MHR-01",minUnlockXp:200,
+      liveDecree:"",supremeDecree:"",sahibeRestricted:false,quorumRequired:true,
+      unlockApprovals:{sahibe:false,kayinvalide:false},sahibePenalties:0,
+      summon:{active:false,by:"",msg:"",ts:0},yellowCards:0,outfitLocked:false,gamesLocked:false,shopLocked:false,
+      verifyCode:"",verifyNote:"",verifyPhoto:"",verifyDeadline:0,verifyPenalized:false,
+      windowClaims:{hygiene:0,checkin:0},
+      votes:[
+        {id:1,title:"Aile Hizmeti Önceliği",votes:0},
+        {id:2,title:"Hormon & Fem Rejimi",votes:0},
+        {id:3,title:"Ek Temizlik Turu",votes:0}
+      ],
+      wordle:{target:"KAFES",guesses:[],solved:false},
+      wardrobe:JSON.parse(JSON.stringify(DEFAULT_WARDROBE)),wornMarks:{},activeOutfit:{bas:"",ust:"",alt:"",ic:"",ek:""},
+      hormones:{streak:0,lastDose:""},chores:JSON.parse(JSON.stringify(DEFAULT_CHORES)),
+      reports:[],archive:[],journal:[],messages:[],vipMessages:[],
+      plugActive:false,plugStart:0,plugSize:"Medium (M)",mantra:{active:false,text:"",target:0,done:0},
+      hygieneActive:false,hygieneEnd:0,checkInEnabled:true,checkInHours:12,nextCheckIn:0,
+      activeTasks:[],rules:DEFAULT_RULES,requests:[],
+      stats:{penalties:0,tasksDone:0,games:0,xp:0,plugMins:0,urgeResisted:0},logs:[]
     };
   }
 
   function normalizeState(raw) {
-    const def = createDefaultState(), s = Object.assign({}, def, raw || {});
-    ['activeTasks','rules','requests','reports','archive','journal','messages','vipMessages','logs'].forEach(k => { if (!Array.isArray(s[k])) s[k] = def[k]; });
-    if (!Array.isArray(s.chores) || !s.chores.length) s.chores = JSON.parse(JSON.stringify(DEFAULT_CHORES));
-    s.stats = Object.assign({}, def.stats, s.stats || {});
-    s.mantra = Object.assign({}, def.mantra, s.mantra || {});
-    s.summon = Object.assign({}, def.summon, s.summon || {});
-    s.hormones = Object.assign({}, def.hormones, s.hormones || {});
-    s.unlockApprovals = Object.assign({}, def.unlockApprovals, s.unlockApprovals || {});
-    s.activeOutfit = Object.assign({}, def.activeOutfit, s.activeOutfit || {});
-    s.wornMarks = Object.assign({}, s.wornMarks || {});
-    s.wardrobe = s.wardrobe || {};
-    ['bas','ust','alt','ic','ek'].forEach(k => { if (!Array.isArray(s.wardrobe[k]) || !s.wardrobe[k].length) s.wardrobe[k] = [...DEFAULT_WARDROBE[k]]; });
+    const def=createDefaultState(),s=Object.assign({},def,raw||{});
+    ['activeTasks','rules','requests','reports','archive','journal','messages','vipMessages','votes','logs'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=def[k];});
+    if(!Array.isArray(s.chores)||!s.chores.length)s.chores=JSON.parse(JSON.stringify(DEFAULT_CHORES));
+    ['stats','mantra','summon','hormones','unlockApprovals','windowClaims','wordle','activeOutfit','wornMarks'].forEach(k=>{s[k]=Object.assign({},def[k],s[k]||{});});
+    if(!Array.isArray(s.wordle.guesses))s.wordle.guesses=[];
+    s.wardrobe=s.wardrobe||{};
+    ['bas','ust','alt','ic','ek'].forEach(k=>{if(!Array.isArray(s.wardrobe[k])||!s.wardrobe[k].length)s.wardrobe[k]=[...DEFAULT_WARDROBE[k]];});
     return s;
   }
 
-  let state = normalizeState(JSON.parse(localStorage.getItem('lockAppStateV10')));
-  let adminRole = null, pinFailCount = 0, pinLockUntil = 0, localPeekUntil = 0, fbRef = null, lastKnownPing = state.lastPing || 0, summonAlarmInterval = null;
-  let fbConfig = JSON.parse(localStorage.getItem('fbConfigV5')) || { url:"", room:"" };
-  let pendingReportDraft = { title:'', xp:20, type:'chore', photo:'' };
+  let state=normalizeState(JSON.parse(localStorage.getItem('lockAppStateV11')));
+  let adminRole=null,pinFailCount=0,pinLockUntil=0,localPeekUntil=0,fbRef=null,lastKnownPing=state.lastPing||0,summonAlarmInterval=null;
+  let fbConfig=JSON.parse(localStorage.getItem('fbConfigV5'))||{url:"",room:""};
+  let pendingReportDraft={title:'',xp:20,type:'chore',photo:''};
 
-  const isAdmin = () => !!adminRole;
-  const isKV = () => adminRole === 'kayinvalide';
-  const roleLabel = () => adminRole === 'kayinvalide' ? 'Kayınvalide' : (adminRole === 'sahibe' ? 'Sahibe' : 'Köle');
-  const getRank = xp => xp>=1000?'Tam Teslimiyet':xp>=600?'Aile Hizmetçisi':xp>=300?'Kıdemli Maid':xp>=100?'İtaatkar Maid':'Acemi';
+  const isAdmin=()=>!!adminRole, isKV=()=>adminRole==='kayinvalide';
+  const roleLabel=()=>adminRole==='kayinvalide'?'Kayınvalide':(adminRole==='sahibe'?'Sahibe':'Köle');
+  const getRank=xp=>xp>=1000?'Tam Teslimiyet':xp>=600?'Aile Hizmetçisi':xp>=300?'Kıdemli Maid':xp>=100?'İtaatkar Maid':'Acemi';
+  const togglePrivacyVeil=()=>{const v=document.getElementById('privacy-veil');v.style.display=v.style.display==='flex'?'none':'flex';};
+  function playAlert(freq=660){try{if(navigator.vibrate)navigator.vibrate([200,80,200]);const ctx=new(window.AudioContext||window.webkitAudioContext)(),o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=freq;g.gain.value=0.14;o.connect(g);g.connect(ctx.destination);o.start();setTimeout(()=>{o.stop();ctx.close();},250);}catch{}}
+  function switchTab(t,b){document.querySelectorAll('.tab-page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(n=>n.classList.remove('active'));document.getElementById(t).classList.add('active');if(b)b.classList.add('active');}
+  function openSysTab(){switchTab('tab-sys',null);}
 
-  function togglePrivacyVeil() {
-    const v = document.getElementById('privacy-veil');
-    v.style.display = v.style.display === 'flex' ? 'none' : 'flex';
-  }
-
-  function playAlert(freq=660) {
-    try {
-      if (navigator.vibrate) navigator.vibrate([200,80,200]);
-      const ctx = new (window.AudioContext||window.webkitAudioContext)(), o = ctx.createOscillator(), g = ctx.createGain();
-      o.type='sine'; o.frequency.value=freq; g.gain.value=0.14; o.connect(g); g.connect(ctx.destination);
-      o.start(); setTimeout(()=>{o.stop();ctx.close();},250);
-    } catch {}
-  }
-
-  function switchTab(tabId, btn) {
-    document.querySelectorAll('.tab-page').forEach(p=>p.classList.remove('active'));
-    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
-    document.getElementById(tabId).classList.add('active');
-    if (btn) btn.classList.add('active');
-  }
-  function openSysTab() { switchTab('tab-sys', null); }
-
-  function initFirebase(url, room) {
-    if (!url || !room) return;
-    try {
-      const app = firebase.initializeApp({ databaseURL: url.trim() }, 'app_' + Date.now());
-      fbRef = app.database().ref('rooms/' + room.trim());
-      fbRef.on('value', snap => {
-        document.getElementById('sync-dot').classList.add('online'); document.getElementById('sync-text').innerText='Canlı';
-        const val = snap.val();
-        if (val) {
-          const incoming = normalizeState(val);
-          if (incoming.lastPing && incoming.lastPing !== lastKnownPing) { lastKnownPing = incoming.lastPing; playAlert(); }
-          state = incoming; localStorage.setItem('lockAppStateV10', JSON.stringify(state)); renderUI();
-        } else fbRef.set(state);
-      }, err => alert('Firebase Hatası: ' + err.message));
-    } catch (e) { alert('URL Hatası: ' + e.message); }
-  }
-  function connectFirebase(){const u=fb-url.value.trim(),r=fb-room.value.trim();if(!u.startsWith('https://')||r.length<4)return alert('URL ve oda kodu gir.');fbConfig={url:u,room:r};localStorage.setItem('fbConfigV5',JSON.stringify(fbConfig));initFirebase(u,r);}
+  function initFirebase(url,room){if(!url||!room)return;try{const app=firebase.initializeApp({databaseURL:url.trim()},'app_'+Date.now());fbRef=app.database().ref('rooms/'+room.trim());fbRef.on('value',snap=>{document.getElementById('sync-dot').classList.add('online');document.getElementById('sync-text').innerText='Canlı';const val=snap.val();if(val){const inc=normalizeState(val);if(inc.lastPing&&inc.lastPing!==lastKnownPing){lastKnownPing=inc.lastPing;playAlert();}state=inc;localStorage.setItem('lockAppStateV11',JSON.stringify(state));renderUI();}else fbRef.set(state);},err=>alert('Firebase: '+err.message));}catch(e){alert('URL: '+e.message);}}
+  function connectFirebase(){const u=document.getElementById('fb-url').value.trim(),r=document.getElementById('fb-room').value.trim();if(!u.startsWith('https://')||r.length<4)return alert('URL ve oda kodu gir.');fbConfig={url:u,room:r};localStorage.setItem('fbConfigV5',JSON.stringify(fbConfig));initFirebase(u,r);}
   function disconnectFirebase(){if(fbRef)fbRef.off();fbRef=null;fbConfig={url:"",room:""};localStorage.removeItem('fbConfigV5');document.getElementById('sync-dot').classList.remove('online');document.getElementById('sync-text').innerText='Yerel';}
-  function saveState(ping=false){if(ping){state.lastPing=Date.now();lastKnownPing=state.lastPing;}localStorage.setItem('lockAppStateV10',JSON.stringify(state));if(fbRef)fbRef.set(state);renderUI();}
+  function saveState(ping=false){if(ping){state.lastPing=Date.now();lastKnownPing=state.lastPing;}localStorage.setItem('lockAppStateV11',JSON.stringify(state));if(fbRef)fbRef.set(state);renderUI();}
   function addLog(msg){const t=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});state.logs.unshift(`[${t}] ${msg}`);if(state.logs.length>90)state.logs.pop();}
 
-  // 30 GÜN SABİT KİLİT & ÇİFT ONAY
-  function startFixed30Lock(){
-    state.active=true; state.frozen=false; state.endTime=Date.now()+FIXED_30_DAYS_MS;
-    state.unlockApprovals={sahibe:false,kayinvalide:false};
-    state.nextCheckIn=Date.now()+(state.checkInHours*3600000);
-    addLog('30 günlük sabit kilit başlatıldı.'); saveState(true);
+  // POLİTİKA, ZAMAN PENCERESİ & OYLAMA
+  function khSavePolicy(){state.sealId=document.getElementById('kh-seal-input').value.trim()||'MHR-01';state.minUnlockXp=parseInt(document.getElementById('kh-min-xp-input').value)||0;addLog(`Politika: Mühür ${state.sealId}, Eşik ${state.minUnlockXp} XP`);saveState(true);alert('Kaydedildi.');}
+  function claimWindowSlot(kind){
+    const hr=new Date().getHours();
+    if(kind==='hygiene'&&(hr<7||hr>23))return alert('Hijyen penceresi 07:00-23:59 arasındadır.');
+    const last=state.windowClaims[kind]||0;
+    if(Date.now()-last<6*3600000)return alert('6 saat bekleme süresi dolmadı.');
+    state.windowClaims[kind]=Date.now();
+    if(kind==='hygiene'&&state.active){state.hygieneActive=true;state.hygieneEnd=Date.now()+15*60000;}
+    else{state.nextCheckIn=Date.now()+12*3600000;state.stats.xp+=15;}
+    addLog(`Pencere hakkı kullanıldı: ${kind}`);saveState(true);
   }
-  function approveUnlock(role){
-    if(adminRole!==role && !isKV()) return alert('Bu onay için yetkili PIN gerekli.');
-    state.unlockApprovals[role]=!state.unlockApprovals[role];
-    addLog(`${role} kilit açma onayı: ${state.unlockApprovals[role]?'VERİLDİ':'İPTAL'}`);
-    saveState(true);
+  function castVote(id){if(!isAdmin())return alert('Oylama yetkisi Sahibe ve Kayınvalidededir.');const v=state.votes.find(x=>x.id===id);if(!v)return;v.votes++;addLog(`Oy: ${v.title} (${roleLabel()})`);saveState(true);}
+
+  // WORDLE
+  function submitWordle(){
+    if(!state.active)return alert('Kilit aktif değil.');
+    if(state.wordle.solved||state.wordle.guesses.length>=4)return alert('Tur bitti.');
+    const g=document.getElementById('wordle-input').value.trim().toUpperCase();
+    if(g.length!==5)return alert('5 harf gir.');
+    document.getElementById('wordle-input').value='';
+    const target=state.wordle.target||'KAFES';
+    state.wordle.guesses.push(g); state.stats.games++;
+    if(g===target){state.wordle.solved=true;state.stats.xp+=60;addLog('Wordle çözüldü (+60 XP).');saveState();alert('Doğru! +60 XP');}
+    else if(state.wordle.guesses.length>=4){modifyTime(720,'Wordle Ceza');alert(`Kelime ${target} idi! +12Sa`);}
+    else saveState();
   }
+
+  // 30G KİLİT & ÇİFT ONAY
+  function startFixed30Lock(){state.active=true;state.frozen=false;state.endTime=Date.now()+FIXED_30_DAYS_MS;state.unlockApprovals={sahibe:false,kayinvalide:false};state.wordle={target:WORDLE_TARGETS[Math.floor(Math.random()*WORDLE_TARGETS.length)],guesses:[],solved:false};state.nextCheckIn=Date.now()+state.checkInHours*3600000;addLog('30 günlük sabit kilit başlatıldı.');saveState(true);}
+  function approveUnlock(role){if(adminRole!==role&&!isKV())return alert('Yetkili PIN gerekli.');state.unlockApprovals[role]=!state.unlockApprovals[role];saveState(true);}
   function kvToggleQuorum(){if(!isKV())return;state.quorumRequired=!state.quorumRequired;saveState(true);}
-  function finishLock(){
-    if(state.quorumRequired && !(state.unlockApprovals.sahibe && state.unlockApprovals.kayinvalide))
-      return alert('Çift Onay gerekli: Hem Sahibe hem Kayınvalide onayı vermeli.');
-    state.active=state.frozen=false; state.endTime=0; state.blindMode=false;
-    state.unlockApprovals={sahibe:false,kayinvalide:false};
-    addLog('Çift onay ile kilit açıldı.'); saveState(true);
-  }
-  function unlockGamble(){
-    if(state.quorumRequired) return alert('Çift Onay aktifken kumar oynanamaz.');
-    if(Math.random()<0.5){state.stats.xp+=100;state.active=false;state.endTime=0;saveState();alert('+100 XP');}
-    else{state.endTime=Date.now()+3*86400000;state.stats.penalties++;saveState();alert('+3 Gün');}
-  }
+  function finishLock(){if(state.quorumRequired&&!(state.unlockApprovals.sahibe&&state.unlockApprovals.kayinvalide))return alert('Çift Onay gerekli.');if(state.stats.xp<(state.minUnlockXp||0))return alert(`XP eşiği (${state.minUnlockXp}) sağlanmadı.`);state.active=state.frozen=false;state.endTime=0;state.blindMode=false;state.unlockApprovals={sahibe:false,kayinvalide:false};saveState(true);}
+  function unlockGamble(){if(state.quorumRequired)return alert('Çift Onay aktif.');if(Math.random()<0.5){state.stats.xp+=100;state.active=false;state.endTime=0;saveState();alert('+100 XP');}else{state.endTime=Date.now()+3*86400000;state.stats.penalties++;saveState();alert('+3 Gün');}}
 
-  // HORMON & FORCED FEM
-  function logHormoneDose(){
-    const now = new Date().toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-    state.hormones.streak=(state.hormones.streak||0)+1; state.hormones.lastDose=now; state.stats.xp+=20;
-    addLog(`Hormon dozu kaydedildi (${now}, +20 XP).`); saveState(true);
-  }
-  function completeFemRoutine(txt){state.stats.xp+=15;addLog(`Fem rutin: ${txt} (+15 XP)`);saveState();}
-
-  // GARDIROP İŞARETLEME
-  function markWorn(name){
-    const t=new Date().toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-    state.wornMarks[name]={count:(state.wornMarks[name]?.count||0)+1, last:t, approvedBy:isAdmin()?roleLabel():'Köle'};
-    addLog(`Gardırop işareti: ${name} giyildi.`); saveState(true);
-  }
-
-  // SOHBETLER
-  function sendAdminChat(){if(!isAdmin())return;const i=chat-input,t=i.value.trim();if(!t)return;i.value='';state.messages.push({id:Date.now(),role:adminRole,text:t,time:new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),seen:false});if(state.messages.length>60)state.messages.shift();saveState(true);}
-  function sendSlaveQuickReply(t){
-    state.messages.forEach(m=>{if(m.role!=='slave')m.seen=true;});
-    state.messages.push({id:Date.now(),role:'slave',text:t,time:new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),seen:true});
-    if(state.messages.length>60)state.messages.shift(); saveState(true);
-  }
+  function logHormoneDose(){const now=new Date().toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});state.hormones.streak=(state.hormones.streak||0)+1;state.hormones.lastDose=now;state.stats.xp+=20;saveState(true);}
+  function completeFemRoutine(t){state.stats.xp+=15;addLog('Fem rutin: '+t);saveState();}
+  function markWorn(name){const t=new Date().toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});state.wornMarks[name]={count:(state.wornMarks[name]?.count||0)+1,last:t};saveState(true);}
+  function sendAdminChat(){if(!isAdmin())return;const i=document.getElementById('chat-input'),t=i.value.trim();if(!t)return;i.value='';state.messages.push({id:Date.now(),role:adminRole,text:t,time:new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),seen:false});if(state.messages.length>60)state.messages.shift();saveState(true);}
+  function sendSlaveQuickReply(t){state.messages.forEach(m=>{if(m.role!=='slave')m.seen=true;});state.messages.push({id:Date.now(),role:'slave',text:t,time:new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),seen:true});if(state.messages.length>60)state.messages.shift();saveState(true);}
   function sendVipChat(){if(!isAdmin())return;const i=document.getElementById('vip-chat-input'),t=i.value.trim();if(!t)return;i.value='';state.vipMessages.push({id:Date.now(),role:adminRole,text:t,time:new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})});if(state.vipMessages.length>60)state.vipMessages.shift();saveState(true);}
 
-  // PIN RATE LIMIT + RBAC
-  function verifyAdminPin(){
-    if(Date.now()<pinLockUntil) return alert(`Bekleme aktif: ${Math.ceil((pinLockUntil-Date.now())/1000)} sn`);
-    const v=document.getElementById('admin-pin-input').value.trim(); document.getElementById('admin-pin-input').value='';
-    if(v===state.kvPin){adminRole='kayinvalide';pinFailCount=0;addLog('👑 Kayınvalide giriş yaptı.');saveState();}
-    else if(v===state.pin){adminRole='sahibe';pinFailCount=0;addLog('Sahibe giriş yaptı.');saveState();}
-    else{
-      pinFailCount++; pinLockUntil=Date.now()+Math.min(120000, pinFailCount*15000);
-      alert(`Hatalı PIN! ${Math.ceil((pinLockUntil-Date.now())/1000)} sn kilitlendi.`);
-      if(state.active) modifyTime(60,'Hatalı PIN');
-    }
-  }
+  function verifyAdminPin(){if(Date.now()<pinLockUntil)return alert(`Bekle: ${Math.ceil((pinLockUntil-Date.now())/1000)}sn`);const v=document.getElementById('admin-pin-input').value.trim();document.getElementById('admin-pin-input').value='';if(v===state.kvPin){adminRole='kayinvalide';pinFailCount=0;saveState();}else if(v===state.pin){adminRole='sahibe';pinFailCount=0;saveState();}else{pinFailCount++;pinLockUntil=Date.now()+Math.min(120000,pinFailCount*15000);alert('Hatalı PIN');if(state.active)modifyTime(60,'Hatalı PIN');}}
   function logoutAdmin(){adminRole=null;renderUI();}
   function kvSetSupremeDecree(){if(!isKV())return;state.supremeDecree=document.getElementById('kv-supreme-input').value.trim();saveState(true);}
-  function kvPunishSahibe(pts,mins){if(!isKV())return;state.sahibePenalties=(state.sahibePenalties||0)+pts;addLog(`👑 Sahibe +${pts} ceza.`);if(mins&&state.active)modifyTime(mins,'KV → Sahibe');else saveState(true);}
+  function kvPunishSahibe(pts,mins){if(!isKV())return;state.sahibePenalties=(state.sahibePenalties||0)+pts;if(mins&&state.active)modifyTime(mins,'KV → Sahibe');else saveState(true);}
   function kvClearSahibePenalties(){if(!isKV())return;state.sahibePenalties=0;saveState(true);}
-  function kvForceSahibeAudit(){if(!isKV())return;state.verifyCode='KV-AUD';state.verifyNote='Sahibe & ev denetimi';state.verifyPhoto='';state.verifyDeadline=Date.now()+180000;state.verifyPenalized=false;saveState(true);}
-  function kvBlackCard(){if(!isKV()||!confirm('SİYAH KART (+5 Gün)?'))return;state.gamesLocked=state.shopLocked=state.outfitLocked=true;state.yellowCards=0;if(state.active)modifyTime(7200,'Siyah Kart');giveCategoryTask('discipline');}
+  function kvForceSahibeAudit(){if(!isKV())return;state.verifyCode='KV-AUD';state.verifyNote='Zorunlu denetim';state.verifyPhoto='';state.verifyDeadline=Date.now()+180000;state.verifyPenalized=false;saveState(true);}
+  function kvBlackCard(){if(!isKV()||!confirm('SİYAH KART (+5G)?'))return;state.gamesLocked=state.shopLocked=state.outfitLocked=true;state.yellowCards=0;if(state.active)modifyTime(7200,'Siyah Kart');giveCategoryTask('discipline');}
   function kvToggleSahibeRestrict(){if(!isKV())return;state.sahibeRestricted=!state.sahibeRestricted;saveState(true);}
   function kvResetSahibePin(){if(!isKV())return;const np=prompt('Yeni Sahibe PIN:','1234');if(np&&np.length>=4){state.pin=np;saveState();}}
   function changeKvPin(){if(!isKV())return;const np=prompt('Yeni KV PIN:');if(np&&np.length>=4){state.kvPin=np;saveState();}}
 
-  // ZİL, RAPOR, ARŞİV, KİLİT
   function triggerSummon(who){const m=prompt(`${who} Çağrısı:`, `${who} seni çağırıyor!`);if(m===null)return;state.summon={active:true,by:who,msg:m.trim()||`${who} çağırıyor!`,ts:Date.now()};saveState(true);}
   function ackSummon(){const s=Math.max(1,Math.round((Date.now()-(state.summon.ts||Date.now()))/1000));state.summon.active=false;state.stats.xp+=10;addLog(`🔔 ${s}sn yanıt.`);saveState(true);}
   function openReportModal(title,xp,type){pendingReportDraft={title,xp,type,photo:''};document.getElementById('rep-task-title').innerText=`${title} (+${xp} XP)`;document.getElementById('rep-note').value='';document.getElementById('rep-preview-img').style.display='none';document.getElementById('report-modal').style.display='flex';}
   function closeReportModal(){document.getElementById('report-modal').style.display='none';}
   function previewReportPhoto(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),sc=Math.min(1,480/img.width);c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);pendingReportDraft.photo=c.toDataURL('image/jpeg',0.5);document.getElementById('rep-preview-img').src=pendingReportDraft.photo;document.getElementById('rep-preview-img').style.display='block';};img.src=ev.target.result;};r.readAsDataURL(f);e.target.value='';}
-  function submitCleaningReport(){const note=document.getElementById('rep-note').value.trim(),t=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});state.reports.unshift({id:Date.now(),title:pendingReportDraft.title,xp:pendingReportDraft.xp,note,photo:pendingReportDraft.photo,status:'pending',time:t,reviewedBy:''});if(state.reports.length>6){const old=state.reports.pop();state.archive.unshift({title:old.title,status:old.status,time:old.time,by:old.reviewedBy||'-'});}closeReportModal();saveState(true);alert('Rapor gönderildi.');}
-  function reviewReport(id,a){const rep=state.reports.find(r=>r.id===id);if(!rep)return;rep.reviewedBy=roleLabel();if(a==='approve'){rep.status='approved';rep.photo='';state.stats.tasksDone++;state.stats.xp+=(rep.xp||20);}else if(a==='redo'){rep.status='rejected';rep.photo='';if(state.active)modifyTime(720,'Eksik Rapor');}else if(a==='heavy'){rep.status='rejected';rep.photo='';if(state.active)modifyTime(2880,'Ağır Rapor');khGiveYellowCard();}else state.reports=state.reports.filter(r=>r.id!==id);state.archive.unshift({title:rep.title,status:rep.status,time:rep.time,by:rep.reviewedBy});if(state.archive.length>100)state.archive.pop();saveState(true);}
+  function submitCleaningReport(){const note=document.getElementById('rep-note').value.trim(),t=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});state.reports.unshift({id:Date.now(),title:pendingReportDraft.title,xp:pendingReportDraft.xp,note,photo:pendingReportDraft.photo,status:'pending',time:t,reviewedBy:''});if(state.reports.length>6){const old=state.reports.pop();state.archive.unshift({title:old.title,status:old.status,time:old.time,by:old.reviewedBy||'-'});}closeReportModal();saveState(true);alert('Gönderildi.');}
+  function reviewReport(id,a){const rep=state.reports.find(r=>r.id===id);if(!rep)return;rep.reviewedBy=roleLabel();if(a==='approve'){rep.status='approved';rep.photo='';state.stats.tasksDone++;state.stats.xp+=(rep.xp||20);}else if(a==='redo'){rep.status='rejected';rep.photo='';if(state.active)modifyTime(720,'Eksik');}else if(a==='heavy'){rep.status='rejected';rep.photo='';if(state.active)modifyTime(2880,'Ağır');khGiveYellowCard();}else state.reports=state.reports.filter(r=>r.id!==id);state.archive.unshift({title:rep.title,status:rep.status,time:rep.time,by:rep.reviewedBy});if(state.archive.length>100)state.archive.pop();saveState(true);}
   function addJournalEntry(){const t=document.getElementById('journal-input').value.trim();if(!t)return;state.journal.unshift({id:Date.now(),time:new Date().toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),text:t});document.getElementById('journal-input').value='';state.stats.xp+=10;saveState(true);}
 
-  function modifyTime(min,reason){if(!state.active)return alert('Kilit pasif.');if(min<0&&!isAdmin())return alert('Süre düşürme yetkisi Sahibe/Kayınvalidede.');if(min<0&&adminRole==='sahibe'&&state.sahibeRestricted)return alert('Kayınvalide yetkini kısıtladı!');if(state.frozen)state.frozenRemaining=Math.max(0,state.frozenRemaining+min*60000);else state.endTime+=min*60000;if(min>0)state.stats.penalties++;addLog(`${reason}: ${min>0?'+':''}${min}dk`);saveState(isAdmin());}
+  function modifyTime(min,reason){if(!state.active)return alert('Kilit pasif.');if(min<0&&!isAdmin())return alert('Yetki yok.');if(min<0&&adminRole==='sahibe'&&state.sahibeRestricted)return alert('Kısıtlı!');if(state.frozen)state.frozenRemaining=Math.max(0,state.frozenRemaining+min*60000);else state.endTime+=min*60000;if(min>0)state.stats.penalties++;addLog(`${reason}: ${min>0?'+':''}${min}dk`);saveState(isAdmin());}
   function khApplyCustomTime(){const m=parseInt(document.getElementById('kh-custom-mins').value);if(!isNaN(m)&&m!==0)modifyTime(m,roleLabel());}
-  function khUnlockNow(){if(adminRole==='sahibe'&&state.sahibeRestricted)return alert('Yetkin kısıtlı!');if(confirm('Kilidi bitir?')){state.active=state.frozen=false;state.endTime=0;state.blindMode=false;saveState(true);}}
-  function changeSahibePin(){const np=prompt('Yeni Sahibe PIN:');if(np&&np.length>=4){state.pin=np;saveState();}}
+  function khUnlockNow(){if(adminRole==='sahibe'&&state.sahibeRestricted)return alert('Kısıtlı!');if(confirm('Bitir?')){state.active=state.frozen=false;state.endTime=0;state.blindMode=false;saveState(true);}}
+  function changeSahibePin(){const np=prompt('Yeni PIN:');if(np&&np.length>=4){state.pin=np;saveState();}}
   function khSetDecree(){state.liveDecree=document.getElementById('kh-decree-input').value.trim();saveState(true);}
-  function khGiveYellowCard(){state.yellowCards=(state.yellowCards||0)+1;if(state.yellowCards>=3){state.yellowCards=0;if(state.active)modifyTime(4320,'3 Sarı Kart');giveCategoryTask('discipline');}else saveState(true);}
-  function khGiveRedCard(){state.yellowCards=0;if(state.active)modifyTime(4320,'Kırmızı Kart');giveCategoryTask('discipline');}
+  function khGiveYellowCard(){state.yellowCards=(state.yellowCards||0)+1;if(state.yellowCards>=3){state.yellowCards=0;if(state.active)modifyTime(4320,'3 Sarı');giveCategoryTask('discipline');}else saveState(true);}
+  function khGiveRedCard(){state.yellowCards=0;if(state.active)modifyTime(4320,'Kırmızı');giveCategoryTask('discipline');}
   function toggleOutfitLock(){state.outfitLocked=!state.outfitLocked;saveState(true);}
   function toggleGamesLock(){state.gamesLocked=!state.gamesLocked;saveState(true);}
   function toggleShopLock(){state.shopLocked=!state.shopLocked;saveState(true);}
@@ -764,10 +592,10 @@
   function handlePhotoUpload(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),sc=Math.min(1,520/img.width);c.width=img.width*sc;c.height=img.height*sc;c.getContext('2d').drawImage(img,0,0,c.width,c.height);state.verifyPhoto=c.toDataURL('image/jpeg',0.5);saveState(true);};img.src=ev.target.result;};r.readAsDataURL(f);e.target.value='';}
   function khResolvePhoto(a){state.verifyPhoto='';if(a==='approve'){state.verifyCode=state.verifyNote='';state.verifyDeadline=0;state.verifyPenalized=false;state.stats.xp+=20;saveState(true);}else if(a==='retry'){state.verifyDeadline=Date.now()+180000;state.verifyPenalized=false;saveState(true);}else{state.verifyDeadline=Date.now()+180000;state.verifyPenalized=false;modifyTime(720,'Foto Red');}}
   function requestOutfitAction(t){const o={bas:document.getElementById('sel-bas').value,ust:document.getElementById('sel-ust').value,alt:document.getElementById('sel-alt').value,ic:document.getElementById('sel-ic').value,ek:document.getElementById('sel-ek').value};state.requests.push({id:Date.now(),text:`[KIYAFET] ${t}`,type:t.includes('Çıkarma')?'outfit_remove':'outfit_change',pendingOutfit:o});saveState(true);alert('İstek gönderildi.');}
-  function saveSelectedOutfit(){if(state.outfitLocked&&!isAdmin())return alert('Kıyafet kilitli!');const o={bas:document.getElementById('sel-bas').value,ust:document.getElementById('sel-ust').value,alt:document.getElementById('sel-alt').value,ic:document.getElementById('sel-ic').value,ek:document.getElementById('sel-ek').value};state.activeOutfit=o;[o.bas,o.ust,o.alt,o.ic,o.ek].filter(x=>x&&x!=='Yok'&&x!=='Yok / Doğal').forEach(markWorn);saveState(true);}
-  function applyPresetOutfit(type){if(state.outfitLocked&&!isAdmin())return alert('Kıyafet kilitli!');state.activeOutfit=type==='tesettur'?{bas:"Siyah Bone + Medine İpeği Şal",ust:"Siyah Uzun Ferace",alt:"Uzun Pileli Etek",ic:"Dantelli Pembe Külot",ek:"Kıyafet Altı Plug"}:type==='maid'?{bas:"Sissy Maid Dantelli Başlık",ust:"Sissy Maid Elbise & Önlük",alt:"Külotlu Çorap",ic:"Fırfırlı Sissy Külot",ek:"Siyah Tasma"}:{bas:"Uzun Feminen Peruk",ust:"Dantelli Bralet",alt:"File Çorap",ic:"Jartiyer Takımı",ek:"Kıyafet Altı Plug"};saveState(true);}
-  function applyRandomOutfit(){if(state.outfitLocked&&!isAdmin())return alert('Kıyafet kilitli!');const p=a=>a[Math.floor(Math.random()*a.length)];state.activeOutfit={bas:p(state.wardrobe.bas),ust:p(state.wardrobe.ust),alt:p(state.wardrobe.alt),ic:p(state.wardrobe.ic),ek:p(state.wardrobe.ek)};saveState(true);}
-  function clearOutfit(){if(state.outfitLocked&&!isAdmin())return alert('Kıyafet kilitli!');state.activeOutfit={bas:"",ust:"",alt:"",ic:"",ek:""};saveState(true);}
+  function saveSelectedOutfit(){if(state.outfitLocked&&!isAdmin())return alert('Kilitli!');const o={bas:document.getElementById('sel-bas').value,ust:document.getElementById('sel-ust').value,alt:document.getElementById('sel-alt').value,ic:document.getElementById('sel-ic').value,ek:document.getElementById('sel-ek').value};state.activeOutfit=o;[o.bas,o.ust,o.alt,o.ic,o.ek].filter(x=>x&&x!=='Yok'&&x!=='Yok / Doğal').forEach(markWorn);saveState(true);}
+  function applyPresetOutfit(type){if(state.outfitLocked&&!isAdmin())return alert('Kilitli!');state.activeOutfit=type==='tesettur'?{bas:"Siyah Bone + Medine İpeği Şal",ust:"Siyah Uzun Ferace",alt:"Uzun Pileli Etek",ic:"Dantelli Pembe Külot",ek:"Kıyafet Altı Plug"}:type==='maid'?{bas:"Sissy Maid Dantelli Başlık",ust:"Sissy Maid Elbise & Önlük",alt:"Külotlu Çorap",ic:"Fırfırlı Sissy Külot",ek:"Siyah Tasma"}:{bas:"Uzun Feminen Peruk",ust:"Dantelli Bralet",alt:"File Çorap",ic:"Jartiyer Takımı",ek:"Kıyafet Altı Plug"};saveState(true);}
+  function applyRandomOutfit(){if(state.outfitLocked&&!isAdmin())return alert('Kilitli!');const p=a=>a[Math.floor(Math.random()*a.length)];state.activeOutfit={bas:p(state.wardrobe.bas),ust:p(state.wardrobe.ust),alt:p(state.wardrobe.alt),ic:p(state.wardrobe.ic),ek:p(state.wardrobe.ek)};saveState(true);}
+  function clearOutfit(){if(state.outfitLocked&&!isAdmin())return alert('Kilitli!');state.activeOutfit={bas:"",ust:"",alt:"",ic:"",ek:""};saveState(true);}
   function addWardrobeItem(){const c=document.getElementById('add-cloth-cat').value,n=document.getElementById('add-cloth-name').value.trim();if(!n)return;state.wardrobe[c].push(n);document.getElementById('add-cloth-name').value='';saveState();}
   function deleteWardrobeItem(c,i){if(state.wardrobe[c].length<=1)return;state.wardrobe[c].splice(i,1);saveState();}
   function addCustomChore(){const t=document.getElementById('custom-chore-input').value.trim();if(!t)return;state.chores.unshift({id:Date.now(),text:t,xp:25});document.getElementById('custom-chore-input').value='';saveState();}
@@ -782,12 +610,12 @@
   function completeTask(id){state.activeTasks=state.activeTasks.filter(t=>t.id!==id);state.stats.tasksDone++;state.stats.xp+=20;saveState();}
   function khGrantHygiene(){if(!state.active)return;state.hygieneActive=true;state.hygieneEnd=Date.now()+15*60000;saveState(true);}
   function endHygiene(){const d=state.hygieneEnd-Date.now();state.hygieneActive=false;if(d<0)modifyTime(Math.ceil(Math.abs(d)/60000)*30,'Hijyen Gecikmesi');else{state.stats.xp+=10;saveState();}}
-  function doCheckIn(){state.nextCheckIn=Date.now()+(state.checkInHours*3600000);state.stats.xp+=15;saveState();}
-  function toggleCheckIn(){state.checkInEnabled=!state.checkInEnabled;if(state.checkInEnabled)state.nextCheckIn=Date.now()+(state.checkInHours*3600000);saveState(true);}
+  function doCheckIn(){state.nextCheckIn=Date.now()+state.checkInHours*3600000;state.stats.xp+=15;saveState();}
+  function toggleCheckIn(){state.checkInEnabled=!state.checkInEnabled;if(state.checkInEnabled)state.nextCheckIn=Date.now()+state.checkInHours*3600000;saveState(true);}
   function sendRequest(){const t=document.getElementById('req-input').value.trim();if(!t)return;state.requests.push({id:Date.now(),text:t});document.getElementById('req-input').value='';saveState(true);alert('Gönderildi.');}
   function resolveRequest(id,tp){const q=state.requests.find(r=>r.id===id);if(!q)return;state.requests=state.requests.filter(r=>r.id!==id);if(tp==='approve'){if(q.type==='outfit_remove')state.activeOutfit={bas:"",ust:"",alt:"",ic:"",ek:""};else if(q.type==='outfit_change'&&q.pendingOutfit)state.activeOutfit=q.pendingOutfit;saveState(true);}else if(tp==='reject')saveState(true);else modifyTime(720,'Dilekçe Red');}
   function violateRule(id){const r=state.rules.find(x=>x.id===id);if(r&&confirm(`+${r.mins}dk?`))modifyTime(r.mins,r.text);}
-  function buyShop(item,cost){if(state.shopLocked)return alert('Mağaza kilitli!');if(state.stats.xp<cost)return alert('Yetersiz XP!');state.stats.xp-=cost;if(item==='peek')localPeekUntil=Date.now()+10000;else if(item==='sub12hReq')state.requests.push({id:Date.now(),text:'[MAĞAZA] -12 Saat İndirim Talebi'});else if(item==='skipTask'&&state.activeTasks.length)state.activeTasks.shift();else if(item==='clearYellow'&&state.yellowCards>0)state.yellowCards--;else if(item==='familyPass')state.requests.push({id:Date.now(),text:'[MAĞAZA] Aile İzin Kuponu'});else if(item==='outfitTicket')state.requests.push({id:Date.now(),text:'[MAĞAZA] Kıyafet Değişim Bileti'});else if(item==='mercyReq')state.requests.push({id:Date.now(),text:'[MAĞAZA] Af Dilekçesi'});saveState(true);}
+  function buyShop(item,cost){if(state.shopLocked)return alert('Kilitli!');if(state.stats.xp<cost)return alert('Yetersiz XP!');state.stats.xp-=cost;if(item==='peek')localPeekUntil=Date.now()+10000;else if(item==='sub12hReq')state.requests.push({id:Date.now(),text:'[MAĞAZA] -12 Saat Talebi'});else if(item==='skipTask'&&state.activeTasks.length)state.activeTasks.shift();else if(item==='clearYellow'&&state.yellowCards>0)state.yellowCards--;else if(item==='familyPass')state.requests.push({id:Date.now(),text:'[MAĞAZA] Aile Kuponu'});else if(item==='outfitTicket')state.requests.push({id:Date.now(),text:'[MAĞAZA] Kıyafet Bileti'});else if(item==='mercyReq')state.requests.push({id:Date.now(),text:'[MAĞAZA] Af Dilekçesi'});saveState(true);}
   function khAddXp(v){state.stats.xp=Math.max(0,state.stats.xp+v);saveState(true);}
   function khSaveVault(){state.vaultSecret=document.getElementById('kh-vault-input').value.trim();document.getElementById('kh-vault-input').value='';saveState(true);}
   function khAssignTask(){const t=document.getElementById('new-task-input').value.trim();if(t){addTask(t,roleLabel());document.getElementById('new-task-input').value='';}}
@@ -816,23 +644,33 @@
   let tapActive=false,tapCount=0,tapTimer=null;
   function handleTapRush(){if(!state.active)return;const btn=document.getElementById('tap-rush-btn');if(!tapActive){tapActive=true;tapCount=0;btn.innerText='BAS! 0/25';tapTimer=setTimeout(()=>{tapActive=false;state.stats.games++;if(tapCount>=25){state.stats.xp+=35;saveState();alert('Başardın! +35 XP');}else modifyTime(480,'Tap Rush');btn.innerText='Tap Rush (5 sn - Hedef 25)';},5000);}else{tapCount++;btn.innerText=`BAS! ${tapCount}/25`;}}
 
-  function exportData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download='kilit-v10.json';a.click();}
+  function exportData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download='kilit-v11.json';a.click();}
   function exportArchive(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state.archive,null,2)],{type:'application/json'}));a.download='rapor-arsivi.json';a.click();}
   function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{state=normalizeState(JSON.parse(ev.target.result));saveState();};r.readAsText(f);}
   function emergencyReset(){if(confirm('Sıfırla?')){state=createDefaultState();saveState(true);}}
 
-  function renderUI() {
-    const showSummon = state.summon && state.summon.active && !isAdmin();
-    document.getElementById('summon-modal').style.display = showSummon ? 'flex' : 'none';
-    if (showSummon) { document.getElementById('summon-by').innerText=state.summon.by.toUpperCase(); document.getElementById('summon-msg').innerText=state.summon.msg; if(!summonAlarmInterval){playAlert(880);summonAlarmInterval=setInterval(()=>playAlert(880),2000);} }
-    else if (summonAlarmInterval) { clearInterval(summonAlarmInterval); summonAlarmInterval=null; }
+  function renderUI(){
+    const showSummon=state.summon&&state.summon.active&&!isAdmin();
+    document.getElementById('summon-modal').style.display=showSummon?'flex':'none';
+    if(showSummon){document.getElementById('summon-by').innerText=state.summon.by.toUpperCase();document.getElementById('summon-msg').innerText=state.summon.msg;if(!summonAlarmInterval){playAlert(880);summonAlarmInterval=setInterval(()=>playAlert(880),2000);}}
+    else if(summonAlarmInterval){clearInterval(summonAlarmInterval);summonAlarmInterval=null;}
 
     document.getElementById('rank-badge').innerText=getRank(state.stats.xp);
     document.getElementById('setup-panel').style.display=state.active?'none':'block';
     document.getElementById('user-active-panel').style.display=state.active?'block':'none';
+    document.getElementById('unlock-req-status').innerText=`Eşik: ${state.minUnlockXp||0} XP | Onay: KV ${state.unlockApprovals.kayinvalide?'✓':'-'} / Sahibe ${state.unlockApprovals.sahibe?'✓':'-'}`;
     document.getElementById('guess-timer-btn').style.display=(state.active&&state.blindMode&&!isAdmin())?'block':'none';
     document.getElementById('hygiene-card').style.display=state.hygieneActive?'block':'none';
     document.getElementById('checkin-card').style.display=(state.active&&state.checkInEnabled)?'block':'none';
+
+    const hr=new Date().getHours();
+    document.getElementById('window-status').innerText=(hr>=7&&hr<=23)?'Açık':'Gece Kapalı';
+    document.getElementById('window-info').innerText=`Aktif Mühür: ${esc(state.sealId||'MHR-01')} • Pencere: 07:00-23:59`;
+
+    document.getElementById('wordle-tries').innerText=`${state.wordle.guesses.length}/4`;
+    document.getElementById('wordle-board').innerHTML=state.wordle.guesses.map(g=>`<div class="row-item"><span>${esc(g)}</span><span class="badge">${g===state.wordle.target?'DOĞRU':'DENENDİ'}</span></div>`).join('')||'<span style="color:var(--muted)">Henüz tahmin yok.</span>';
+
+    document.getElementById('vote-list').innerHTML=state.votes.map(v=>`<div class="row-item"><span>${esc(v.title)} <b style="color:var(--gold)">(${v.votes} oy)</b></span><button class="btn-gold" style="padding:5px 9px;" onclick="castVote(${v.id})">Oy Ver</button></div>`).join('');
 
     document.getElementById('hormone-streak-badge').innerText=`${state.hormones.streak||0} Gün`;
     document.getElementById('hormone-last-dose').innerText=state.hormones.lastDose?`Son doz: ${state.hormones.lastDose}`:'Henüz doz girilmedi';
@@ -842,13 +680,14 @@
     document.getElementById('admin-panel').style.display=isAdmin()?'block':'none';
     document.getElementById('kv-super-section').style.display=isKV()?'block':'none';
     document.getElementById('sahibe-restricted-warn').style.display=(adminRole==='sahibe'&&state.sahibeRestricted)?'block':'none';
-    const penB=document.getElementById('sahibe-penalty-banner'); penB.style.display=(adminRole==='sahibe'&&state.sahibePenalties>0)?'block':'none'; penB.innerText=`👑 Kayınvalide Ceza Puanı: ${state.sahibePenalties}`;
+    const penB=document.getElementById('sahibe-penalty-banner');penB.style.display=(adminRole==='sahibe'&&state.sahibePenalties>0)?'block':'none';penB.innerText=`👑 Kayınvalide Ceza Puanı: ${state.sahibePenalties}`;
     document.getElementById('admin-role-title').innerText=isKV()?'👑 KAYINVALİDE':'👑 SAHİBE';
     document.getElementById('admin-header-card').className=isKV()?'card kv-card':'card kh-card';
     document.getElementById('btn-approve-kh').innerText=`Sahibe Onay: ${state.unlockApprovals.sahibe?'✓':'-'}`;
     document.getElementById('btn-approve-kv').innerText=`KV Onay: ${state.unlockApprovals.kayinvalide?'✓':'-'}`;
+    document.getElementById('kh-seal-input').value=state.sealId||'MHR-01';
+    document.getElementById('kh-min-xp-input').value=state.minUnlockXp||0;
 
-    // Sohbetler
     document.getElementById('admin-chat-controls').style.display=isAdmin()?'block':'none';
     document.getElementById('slave-chat-controls').style.display=isAdmin()?'none':'block';
     document.getElementById('chat-mode-badge').innerText=isAdmin()?`${roleLabel()}: Serbest`:'Köle: Hazır Cevap';
@@ -856,36 +695,36 @@
     document.getElementById('vip-chat-card').style.display=isAdmin()?'block':'none';
     document.getElementById('vip-chat-box').innerHTML=state.vipMessages.length?state.vipMessages.map(m=>{const c=m.role==='kayinvalide'?'msg-kv':'msg-kh';return `<div class="msg ${c}"><div class="msg-meta">${m.role==='kayinvalide'?'Kayınvalide':'Sahibe'} • ${esc(m.time)}</div><div>${esc(m.text)}</div></div>`;}).join(''):'<div style="color:var(--muted);font-size:0.78rem;">Özel sohbet boş.</div>';
 
-    const pendingRep=state.reports.filter(r=>r.status==='pending').length, totalP=pendingRep+state.requests.length+(state.verifyPhoto?1:0);
-    const nb=document.getElementById('admin-nav-badge'); nb.style.display=totalP?'inline-block':'none'; nb.innerText=totalP;
+    const pendingRep=state.reports.filter(r=>r.status==='pending').length,totalP=pendingRep+state.requests.length+(state.verifyPhoto?1:0);
+    const nb=document.getElementById('admin-nav-badge');nb.style.display=totalP?'inline-block':'none';nb.innerText=totalP;
     document.getElementById('admin-rep-count').innerText=pendingRep;
     document.getElementById('admin-reports-box').innerHTML=state.reports.length?state.reports.map(r=>`<div class="row-item" style="flex-direction:column;align-items:stretch;"><div><b>${esc(r.title)}</b> (${r.time})</div>${r.note?`<div style="color:var(--muted)">${esc(r.note)}</div>`:''}${r.photo?`<img class="proof-img" src="${r.photo}">`:''}${r.status==='pending'?`<div class="grid-3"><button class="btn-green" onclick="reviewReport(${r.id},'approve')">Onayla</button><button class="btn-warn" onclick="reviewReport(${r.id},'redo')">Eksik</button><button class="btn-red" onclick="reviewReport(${r.id},'heavy')">Ağır</button></div>`:`<button onclick="reviewReport(${r.id},'delete')">Sil</button>`}</div>`).join(''):'Bekleyen rapor yok.';
     document.getElementById('user-reports-list').innerHTML=state.reports.length?state.reports.map(r=>`<div class="row-item"><span>[${r.time}] ${esc(r.title)}</span><span class="badge">${r.status}</span></div>`).join(''):'Henüz rapor yok.';
     document.getElementById('journal-list').innerHTML=state.journal.map(j=>`<div class="log-item"><b>[${j.time}]</b> ${esc(j.text)}</div>`).join('');
 
     for(let i=1;i<=3;i++)document.getElementById('yc-'+i).className='y-card'+(state.yellowCards>=i?' on':'');
-    document.getElementById('supreme-banner').style.display=state.supremeDecree?'block':'none'; document.getElementById('supreme-text').innerText=state.supremeDecree;
-    document.getElementById('decree-banner').style.display=state.liveDecree?'block':'none'; document.getElementById('decree-text').innerText=state.liveDecree;
+    document.getElementById('supreme-banner').style.display=state.supremeDecree?'block':'none';document.getElementById('supreme-text').innerText=state.supremeDecree;
+    document.getElementById('decree-banner').style.display=state.liveDecree?'block':'none';document.getElementById('decree-text').innerText=state.liveDecree;
 
-    const o=state.activeOutfit||{}, pieces=[o.bas,o.ust,o.alt,o.ic,o.ek].filter(x=>x&&x!=='Yok'&&x!=='Yok / Doğal');
-    document.getElementById('dress-banner').style.display=pieces.length?'block':'none'; document.getElementById('dress-text').innerHTML=pieces.map(p=>`<span class="outfit-chip">${esc(p)}</span>`).join('');
+    const o=state.activeOutfit||{},pieces=[o.bas,o.ust,o.alt,o.ic,o.ek].filter(x=>x&&x!=='Yok'&&x!=='Yok / Doğal');
+    document.getElementById('dress-banner').style.display=pieces.length?'block':'none';document.getElementById('dress-text').innerHTML=pieces.map(p=>`<span class="outfit-chip">${esc(p)}</span>`).join('');
     document.getElementById('outfit-lock-badge').style.display=state.outfitLocked?'inline-block':'none';
     document.getElementById('outfit-lock-info').innerText=state.outfitLocked?'🔒 Kilitli: Onay gerekir.':'Serbest.';
     document.getElementById('wardrobe-direct-controls').style.display=(state.outfitLocked&&!isAdmin())?'none':'block';
     document.getElementById('btn-save-outfit').style.display=(state.outfitLocked&&!isAdmin())?'none':'block';
-    document.getElementById('games-locked-msg').style.display=(state.gamesLocked&&!isAdmin())?'block':'none'; document.getElementById('games-content').style.display=(state.gamesLocked&&!isAdmin())?'none':'block';
-    document.getElementById('shop-locked-msg').style.display=(state.shopLocked&&!isAdmin())?'block':'none'; document.getElementById('shop-items').style.display=(state.shopLocked&&!isAdmin())?'none':'block';
+    document.getElementById('games-locked-msg').style.display=(state.gamesLocked&&!isAdmin())?'block':'none';document.getElementById('games-content').style.display=(state.gamesLocked&&!isAdmin())?'none':'block';
+    document.getElementById('shop-locked-msg').style.display=(state.shopLocked&&!isAdmin())?'block':'none';document.getElementById('shop-items').style.display=(state.shopLocked&&!isAdmin())?'none':'block';
 
     ['bas','ust','alt','ic','ek'].forEach(cat=>{const s=document.getElementById('sel-'+cat),cur=state.activeOutfit[cat]||'';s.innerHTML=state.wardrobe[cat].map(x=>`<option value="${esc(x)}" ${x===cur?'selected':''}>${esc(x)}</option>`).join('');});
-    let wHtml=''; ['bas','ust','alt','ic','ek'].forEach(cat=>state.wardrobe[cat].forEach((x,i)=>{const m=state.wornMarks[x];wHtml+=`<div class="row-item"><span>${esc(x)} ${m?`<span class="badge" style="background:var(--ok);color:#091813;">Giyildi x${m.count}</span>`:''}</span><div style="display:flex;gap:4px;"><button class="btn-pink" style="padding:3px 7px;" onclick="markWorn('${esc(x)}')">✓</button><button style="padding:3px 7px;background:#4a1324;color:#ff9ec2" onclick="deleteWardrobeItem('${cat}',${i})">Sil</button></div></div>`;}));
+    let wHtml='';['bas','ust','alt','ic','ek'].forEach(cat=>state.wardrobe[cat].forEach((x,i)=>{const m=state.wornMarks[x];wHtml+=`<div class="row-item"><span>${esc(x)} ${m?`<span class="badge" style="background:var(--ok);color:#091813;">Giyildi x${m.count}</span>`:''}</span><div style="display:flex;gap:4px;"><button class="btn-pink" style="padding:3px 7px;" onclick="markWorn('${esc(x)}')">✓</button><button style="padding:3px 7px;background:#4a1324;color:#ff9ec2" onclick="deleteWardrobeItem('${cat}',${i})">Sil</button></div></div>`;}));
     document.getElementById('wardrobe-manage-list').innerHTML=wHtml;
 
-    const hasV=!!state.verifyCode; document.getElementById('verify-banner').style.display=hasV?'block':'none';
-    if(hasV){document.getElementById('verify-code-text').innerText=state.verifyCode;document.getElementById('verify-note-text').innerText=state.verifyNote;document.getElementById('verify-upload-area').style.display=state.verifyPhoto?'none':'block';document.getElementById('verify-sent-msg').style.display=state.verifyPhoto?'block':'none';}
-    const showRev=isAdmin()&&!!state.verifyPhoto; document.getElementById('kh-photo-review').style.display=showRev?'block':'none';
+    const hasV=!!state.verifyCode;document.getElementById('verify-banner').style.display=hasV?'block':'none';
+    if(hasV){document.getElementById('verify-code-text').innerText=state.verifyCode;document.getElementById('verify-note-text').innerText=state.verifyNote;document.getElementById('verify-seal-text').innerText=`Mühür zorunlu: ${state.sealId||'MHR-01'}`;document.getElementById('verify-upload-area').style.display=state.verifyPhoto?'none':'block';document.getElementById('verify-sent-msg').style.display=state.verifyPhoto?'block':'none';}
+    const showRev=isAdmin()&&!!state.verifyPhoto;document.getElementById('kh-photo-review').style.display=showRev?'block':'none';
     if(showRev){document.getElementById('kh-review-code').innerText=state.verifyCode;document.getElementById('kh-review-img').src=state.verifyPhoto;}
 
-    document.getElementById('plug-setup').style.display=state.plugActive?'none':'grid'; document.getElementById('plug-stop-btn').style.display=state.plugActive?'block':'none'; document.getElementById('plug-size-badge').innerText=state.plugActive?state.plugSize:'Pasif';
+    document.getElementById('plug-setup').style.display=state.plugActive?'none':'grid';document.getElementById('plug-stop-btn').style.display=state.plugActive?'block':'none';document.getElementById('plug-size-badge').innerText=state.plugActive?state.plugSize:'Pasif';
     document.getElementById('mantra-card').style.display=state.mantra.active?'block':'none';
     if(state.mantra.active){document.getElementById('mantra-target').innerText=state.mantra.text;document.getElementById('mantra-progress').innerText=`${state.mantra.done}/${state.mantra.target}`;}
 
@@ -908,12 +747,12 @@
     document.getElementById('rule-list').innerHTML=state.rules.map(r=>`<div class="row-item"><span>${esc(r.text)} (+${r.mins}dk)</span><button class="btn-red" onclick="violateRule(${r.id})">İhlal</button></div>`).join('');
     document.getElementById('kh-requests-wrap').innerHTML=state.requests.map(q=>`<div class="row-item" style="flex-direction:column;align-items:stretch;"><div>${esc(q.text)}</div><div class="grid-3"><button class="btn-green" onclick="resolveRequest(${q.id},'approve')">Onay</button><button onclick="resolveRequest(${q.id},'reject')">Red</button><button class="btn-red" onclick="resolveRequest(${q.id},'punish')">Ceza</button></div></div>`).join('');
 
-    document.getElementById('st-penalties').innerText=state.stats.penalties; document.getElementById('st-tasks').innerText=state.stats.tasksDone;
-    document.getElementById('st-plug').innerText=state.stats.plugMins+' dk'; document.getElementById('st-urge').innerText=state.stats.urgeResisted||0; document.getElementById('st-xp').innerText=state.stats.xp;
+    document.getElementById('st-penalties').innerText=state.stats.penalties;document.getElementById('st-tasks').innerText=state.stats.tasksDone;
+    document.getElementById('st-plug').innerText=state.stats.plugMins+' dk';document.getElementById('st-urge').innerText=state.stats.urgeResisted||0;document.getElementById('st-xp').innerText=state.stats.xp;
     document.getElementById('logs').innerHTML=state.logs.map(l=>`<div class="log-item">${esc(l)}</div>`).join('');
   }
 
-  function updateClock() {
+  function updateClock(){
     const pad=n=>String(n).padStart(2,'0');
     if(state.verifyCode&&!state.verifyPhoto&&state.verifyDeadline>0){const d=state.verifyDeadline-Date.now(),el=document.getElementById('verify-countdown');if(d>0)el.innerText=`${pad(Math.floor(d/60000))}:${pad(Math.floor((d%60000)/1000))}`;else{el.innerText='DOLDU!';if(!state.verifyPenalized&&!isAdmin()){state.verifyPenalized=true;if(state.active)modifyTime(720,'3dk Foto Ceza');else saveState();}}}
     document.getElementById('plug-timer').innerText=state.plugActive?`${pad(Math.floor((Date.now()-state.plugStart)/3600000))}:${pad(Math.floor(((Date.now()-state.plugStart)%3600000)/60000))}:${pad(Math.floor(((Date.now()-state.plugStart)%60000)/1000))}`:'00:00:00';
@@ -927,9 +766,9 @@
     sEl.innerText=state.frozen?'DONDURULDU':'30G SABİT KİLİT AKTİF';
   }
 
-  drawWheel(); renderUI();
+  drawWheel();renderUI();
   if(fbConfig.url&&fbConfig.room){document.getElementById('fb-url').value=fbConfig.url;document.getElementById('fb-room').value=fbConfig.room;initFirebase(fbConfig.url,fbConfig.room);}
-  setInterval(updateClock,500); updateClock();
+  setInterval(updateClock,500);updateClock();
 </script>
 </body>
 </html>
